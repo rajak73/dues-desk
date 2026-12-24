@@ -1,6 +1,6 @@
 {
   "name": "dues-desk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shows small Indian suppliers which buyers are late, the interest the law allows, and the next letter to send.",
   "type": "module",
   "license": "MIT",
