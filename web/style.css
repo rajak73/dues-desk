@@ -74,3 +74,11 @@ th{color:var(--soft);font-weight:500}
 .banner{padding:12px 14px;border-radius:5px;margin-bottom:14px}
 .count{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
 .count strong{font-size:1.5rem;display:block;line-height:1.1}
+.lang{margin-bottom:14px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.92rem}.check input{width:22px;min-height:22px;flex:none}
+details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;color:var(--accent)}
+.bill{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:2px 14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 5.5rem;font-size:.93rem;font-variant-numeric:tabular-nums}
+.bill:first-child{border-top:0;padding-top:0}.bill p{margin:0}.bill .soft{color:var(--soft);font-size:.86rem}.bill button{align-self:start}
+#paper{display:none}
+@media (max-width:560px){.bill{grid-template-columns:minmax(0,1fr) 5.5rem}.bill>div:nth-child(2){grid-column:1}.bill button{grid-column:2;grid-row:1}}
+@media print{body{background:#fff;color:#000}header,main,dialog{display:none}#paper{display:block;font:11pt/1.45 Georgia,"Noto Serif",serif;color:#000}#paper h1{font-size:16pt}#paper h2{font-size:12pt;margin:16pt 0 6pt}#paper table{font-size:9.5pt}#paper th,#paper td{border-bottom:1px solid #999;color:#000;padding:4pt 8pt 4pt 0}#paper tr{break-inside:avoid}}
