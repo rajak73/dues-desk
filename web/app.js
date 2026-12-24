@@ -1,4 +1,4 @@
-import { readRows, readBills, mergeBills, openOf, idOf, look, letter, claimSheet, rupees, nice, rateOn, paise, FIRST } from '../src/dues.js';
+import { readRows, readBills, mergeBills, openOf, idOf, look, letter, claimSheet, rupees, nice, rateOn, paise, day, FIRST, headingOf } from '../src/dues.js';
 import { readFile } from '../src/files.js';
 import { say } from './words.js';
 
@@ -8,7 +8,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [], phones: {} };
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
-let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false;
+let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false, showAll = false, lastFile = null;
 let state = load();
 
 /** Accepts only data shaped like ours, so a damaged or foreign file can't break the page. */
@@ -16,7 +16,7 @@ function tidy(s) {
   if (!s || s.v !== 2 || !Array.isArray(s.bills)) return null;
   const good = s.bills.filter((b) => b && typeof b.number === 'string' && typeof b.buyer === 'string' && isDay(b.start) && b.start >= FIRST && Number.isInteger(b.amount) && b.amount > 0 && (b.agreed === null || Number.isInteger(b.agreed)) && Array.isArray(b.payments) && b.payments.every((p) => isDay(p?.date) && Number.isInteger(p.amount) && p.amount > 0) && openOf(b) >= 0);
   if (good.length !== s.bills.length) return null; const text = (x) => (typeof x === 'string' ? x : '');
-  return { ...EMPTY, lang: s.lang === 'hi' ? 'hi' : 'en', me: text(s.me), udyam: isDay(s.udyam) ? s.udyam : '', kind: ['maker', 'service', 'trader'].includes(s.kind) ? s.kind : 'maker', size: ['micro', 'small', 'medium'].includes(s.size) ? s.size : 'micro', bills: good.map((b) => ({ ...b, phone: text(b.phone) })), promises: (Array.isArray(s.promises) ? s.promises : []).filter((p) => p && typeof p.buyer === 'string' && isDay(p.date) && isDay(p.made)) };
+  return { ...EMPTY, lang: s.lang === 'hi' ? 'hi' : 'en', me: text(s.me), udyam: isDay(s.udyam) ? s.udyam : '', kind: ['maker', 'service', 'trader'].includes(s.kind) ? s.kind : 'maker', size: ['micro', 'small', 'medium'].includes(s.size) ? s.size : 'micro', bills: good.map((b) => ({ ...b, phone: text(b.phone), billed: isDay(b.billed) ? b.billed : b.start })), promises: (Array.isArray(s.promises) ? s.promises : []).filter((p) => p && typeof p.buyer === 'string' && isDay(p.date) && isDay(p.made)) };
 }
 function exampleState(lang) { return { ...EMPTY, ...EXAMPLE, lang, bills: readBills(EXAMPLE.bills, EXAMPLE.today).items, example: true }; }
 function load() { let s = null; try { s = tidy(JSON.parse(localStorage.getItem(KEY))); } catch { /* storage is off or holds something else */ } return s ?? exampleState('en'); }
@@ -52,7 +52,9 @@ function draw() {
   $('#count').innerHTML = [[rupees(shown.buyers.reduce((s, b) => s + b.left, 0)), t('late')], [rupees(shown.buyers.reduce((s, b) => s + b.interest, 0)), t('lawful')]].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
   const chase = shown.buyers.filter((b) => b.late.length || b.interest);
   $('#jobs').innerHTML = chase.map(job).join('') || `<li class="job"><p>${t(state.bills.length ? 'fine' : 'none')}</p></li>`;
-  $('#rows').innerHTML = shown.rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.left ? 0 : 1) - (b.r.left ? 0 : 1) || a.r.due.localeCompare(b.r.due)).map(({ r, i }) => `<div class="bill"><div><p><strong>${esc(r.number)}</strong></p><p class="soft">${esc(r.buyer)}</p></div>
+  const lines = shown.rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.left ? 0 : 1) - (b.r.left ? 0 : 1) || a.r.due.localeCompare(b.r.due)); const few = showAll ? lines : lines.slice(0, 50); $('#all').hidden = lines.length <= few.length; $('#all').textContent = t('showAll', { x: lines.length });
+  document.querySelector('main').classList.toggle('fresh', state.example || !state.bills.length);
+  $('#rows').innerHTML = few.map(({ r, i }) => `<div class="bill"><div><p><strong>${esc(r.number)}</strong></p><p class="soft">${esc(r.buyer)}</p></div>
     <div><p>${r.left ? rupees(r.left) : t('paid')}</p><p class="soft">${t('lastDay')}: ${nice(r.due)}</p><p class="soft">${t('soFar')}: ${r.doubt ? t('notCounted') : r.interest ? rupees(r.interest) : t('noInt')}</p>${r.capped ? `<p class="soft">${t('cap', { x: r.agreed })}</p>` : ''}</div><button data-edit="${i}" aria-label="${t('edit')} ${esc(r.number)}">${t('edit')}</button></div>`).join('') || `<p class="note" style="margin:0">${t('nothing')}</p>`;
   save(); if (!canSave) $('#r-data').textContent = t('notSaved');
 }
@@ -67,10 +69,17 @@ function take(read, full) {
 async function takeFile(file) {
   try {
     if (file.size > 20 * 1024 * 1024) throw new Error('This file is over 20 MB. Export a shorter period.');
-    const sheets = await readFile(file.name, new Uint8Array(await file.arrayBuffer())); const read = sheets.map((rows) => readRows(rows, now())); take(read.find((r) => !r.error) ?? read[0] ?? { error: 'The file is empty.' }, $('#full').checked);
-  } catch (e) { tell($('#r-bills'), e.message, true); }
+    const sheets = await readFile(file.name, new Uint8Array(await file.arrayBuffer())); const read = sheets.map((rows) => readRows(rows, now())); lastFile = { name: file.name, sheets, read }; take(read.find((r) => !r.error) ?? read[0] ?? { error: 'The file is empty.' }, $('#full').checked);
+  } catch (e) { lastFile = { name: file.name, sheets: [], read: [], error: e.message }; tell($('#r-bills'), e.message, true); }
 }
 
+/** What went into the reader and what came out, with every name, number and amount left out. */
+function trouble() {
+  const shape = (c) => (c === '' ? 'blank' : headingOf(c) ? `"${c}"` : day(c) ? 'date' : /^-?[\d.,]+$/.test(c) ? 'number' : /^-?[\d.,]+\s*(dr|cr)\.?$/i.test(c) ? `number ${c.slice(-2)}` : 'text');
+  const plainWhy = (w) => w.replace(/^an amount for .* with/, 'an amount for a buyer with').replace(/^invoice .* (is|has|appears|comes)/, 'invoice X $1'); const f = lastFile;
+  return [`Dues desk 0.3, ${now()}, language ${state.lang}`, `Saved: ${state.example ? 'example' : `${state.bills.length} bills, ${shown.buyers.length} buyers`}, ${canSave ? 'saving works' : 'saving is blocked'}`, `Screen: ${window.innerWidth} wide`, `Browser: ${navigator.userAgent}`, '',
+    ...(f ? [`File: ${/\.\w{1,5}$/.exec(f.name)?.[0] ?? 'no ending'}, ${f.sheets.length} sheets${f.error ? `, stopped: ${f.error}` : ''}`, ...f.sheets.slice(0, 3).flatMap((rows, i) => [`Sheet ${i + 1}: ${rows.length} lines, ${f.read[i].items.length} bills, ${f.read[i].credits ?? 0} credits, ${f.read[i].bad.length} left out${f.read[i].error ? `, ${f.read[i].error}` : ''}`, ...rows.slice(0, 12).map((r, n) => `  ${n + 1}: ${r.map((c) => shape(String(c))).join(' | ') || 'blank'}`), ...f.read[i].bad.slice(0, 10).map((b) => `  left out, line ${b.row}: ${plainWhy(b.why)}`)])] : ['No file added since the page was opened.'])].join('\n');
+}
 function showLetter(lang) { const b = shown.buyers[current]; $('#dlg textarea').value = letter(b, today(), me(), lang); for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang)); }
 function openText(title, sheet) { $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy'); $('#dlg').showModal(); }
 const field = (label, input) => `<label>${label}${input}</label>`;
@@ -85,7 +94,7 @@ const DO = {
   pay(i) { const b = shown.buyers[i]; const open = b.bills.filter((r) => r.left); ask(b.buyer, field(t('which'), `<select data-k="id">${open.map((r) => `<option value="${esc(idOf(r))}">${esc(r.number)}, ${rupees(r.left)}</option>`).join('')}</select>`) + field(t('howMuch'), '<input data-k="amount" inputmode="decimal">') + field(t('day'), `<input type="date" data-k="date" value="${today()}" max="${today()}">`), () => { const bill = saved(got('id')), a = paise(got('amount')), d = got('date'); if (!a || a > openOf(bill) || !isDay(d) || d > today()) return false; bill.payments.push({ date: d, amount: a }); bill.payments.sort((x, y) => x.date.localeCompare(y.date)); return true; }); },
   edit(i) { const r = shown.rows[i]; const bill = saved(idOf(r)), last = bill.payments.at(-1); ask(`${r.number}, ${r.buyer}`, field(t('delivered'), `<input type="date" data-k="start" value="${bill.start}" max="${today()}">`) + field(t('agreed'), `<input data-k="agreed" inputmode="numeric" value="${bill.agreed ?? ''}">`) + (last ? field(t('payDay'), `<input type="date" data-k="pay" value="${last.date}" max="${today()}">`) : '') + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(bill.phone)}">`), () => {
     const s = got('start'), a = got('agreed'), p = got('pay'); if (!isDay(s) || s > today() || s < FIRST || !/^\d{0,3}$/.test(a) || (last && (!isDay(p) || p > today()))) return false;
-    if (s !== bill.start) { bill.start = s; } bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
+    bill.billed ??= bill.start; bill.start = s; bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
     if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(r, got('phone')); return true; }); },
   print(i) { $('#paper').innerHTML = paper(shown.buyers[i]); window.print(); },
 };
@@ -105,6 +114,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.lang) { state.lang = b.dataset.lang; draw(); } else if (b.dataset.letterLang) showLetter(b.dataset.letterLang);
   else if (b.dataset.close !== undefined) b.closest('dialog').close();
   else if (b.id === 'new') { own(); fields(); draw(); } else if (b.id === 'pick') $('#file').click(); else if (b.id === 'restore') $('#backup-file').click();
+  else if (b.id === 'all') { showAll = true; draw(); } else if (b.id === 'copy-report') { $('#dlg textarea').value = trouble(); openText(t('trouble'), true); }
   else if (b.id === 'add-rows') take(readBills($('#t-bills').value, now()), $('#full').checked);
   else if (b.id === 'erase') { if (!eraseArmed) { eraseArmed = true; b.textContent = t('sure'); return; } eraseArmed = false; state = { ...structuredClone(EMPTY), lang: state.lang }; try { localStorage.removeItem(KEY); } catch { /* storage is off */ } fields(); draw(); $('#r-data').textContent = t('reset'); }
   else if (b.id === 'backup') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); a.download = `dues-desk-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
