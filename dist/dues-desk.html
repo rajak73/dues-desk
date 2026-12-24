@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="See which buyers are late, the interest the MSMED Act allows, and the next letter to send. Your bills stay on your device.">
 <title>Dues desk</title>
 <style>:root{--ink:#1d2a26;--soft:#56655f;--line:#d3dcd7;--paper:#fff;--desk:#eef3f0;--accent:#0a5f55;--good:#0b6b46;--good-bg:#e3f3eb;--bad:#a8321f;--bad-bg:#fbe9e5;--ask:#7a5200;--ask-bg:#fdf1d6;--field:#fff}
 @media (prefers-color-scheme:dark){:root{--ink:#e7efeb;--soft:#a2b3ab;--line:#35463f;--paper:#1a2622;--desk:#101a17;--accent:#7fd6c6;--good:#7fdcb2;--good-bg:#16382c;--bad:#ffab9b;--bad-bg:#42211c;--ask:#f5cd7a;--ask-bg:#3b2f14;--field:#141c2c}}
@@ -88,6 +90,8 @@ details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;col
 #paper{display:none}
 @media (max-width:560px){.bill{grid-template-columns:minmax(0,1fr) 5.5rem}.bill>div:nth-child(2){grid-column:1}.bill button{grid-column:2;grid-row:1}}
 @media print{body{background:#fff;color:#000}header,main,dialog{display:none}#paper{display:block;font:11pt/1.45 Georgia,"Noto Serif",serif;color:#000}#paper h1{font-size:16pt}#paper h2{font-size:12pt;margin:16pt 0 6pt}#paper table{font-size:9.5pt}#paper th,#paper td{border-bottom:1px solid #999;color:#000;padding:4pt 8pt 4pt 0}#paper tr{break-inside:avoid}}
+.links{margin:4px 0 0;padding-left:18px}.links a{color:var(--accent);display:inline-block;padding:5px 0}
+@media (max-width:860px){main.fresh>.stack:last-child{order:-1}input,select,textarea{font-size:16px}}
 </style>
 </head>
 <body>
@@ -105,14 +109,14 @@ details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;col
       <ul class="count" id="count"></ul>
       <ul class="jobs" id="jobs"></ul>
     </section>
-    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div></section>
+    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div><button id="all" hidden></button></section>
   </div>
   <div class="stack">
     <section aria-labelledby="h-b"><h2 id="h-b" data-t="add"></h2>
       <p class="note" style="margin:0 0 12px" data-t="addHelp"></p>
       <label class="check"><input type="checkbox" id="full"><span data-t="full"></span></label>
       <div class="row" style="margin-top:12px"><button class="main" id="pick" data-t="pick"></button></div>
-      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv">
+      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv,.htm,.html,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/xml,application/xml,text/plain,text/html">
       <div id="r-bills" role="status"></div>
       <details><summary data-t="paste"></summary>
         <label style="margin-top:10px"><span class="sr" data-t="paste"></span><textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone"></textarea></label>
@@ -129,7 +133,8 @@ details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;col
     </section>
     <section aria-labelledby="h-s"><h2 id="h-s" data-t="safe"></h2><p class="note" style="margin:0 0 12px" data-t="safeText"></p>
       <div class="row"><button id="backup" data-t="backup"></button><button id="restore" data-t="restore"></button><button class="quiet" id="erase" data-t="erase"></button></div><input type="file" id="backup-file" accept=".json" hidden><p class="note" id="r-data" role="status"></p></section>
-    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p></section>
+    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p><p class="note" data-t="sources"></p><ul class="note links"><li><a href="https://dcmsme.gov.in/old/MSMED2006.pdf" target="_blank" rel="noopener noreferrer" data-t="act"></a></li><li><a href="https://egazette.gov.in/WriteReadData/2026/275448.pdf" target="_blank" rel="noopener noreferrer" data-t="act26"></a></li><li><a href="https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64117" target="_blank" rel="noopener noreferrer" data-t="rbi"></a></li></ul></section>
+    <section aria-labelledby="h-w"><h2 id="h-w" data-t="trouble"></h2><p class="note" style="margin:0 0 12px" data-t="troubleText"></p><button id="copy-report" data-t="copyReport"></button></section>
   </div>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
@@ -192,28 +197,29 @@ const lastDay = (accepted, agreed) => addDays(accepted, agreed === null ? 15 : M
  */
 function interest({ amount, due, until, payments = [] }) {
   if (until <= due) return { interest: 0, left: Math.max(0, amount - payments.filter((p) => p.date <= until).reduce((s, p) => s + p.amount, 0)), days: 0, steps: [], months: [] };
-  const pay = [...payments].filter((p) => p.date <= until).sort((a, b) => a.date.localeCompare(b.date));
+  const num = (d) => Date.parse(d) / DAY; const pay = payments.map((p) => ({ on: num(p.date), amount: p.amount })).filter((p) => p.on <= num(until)).sort((a, b) => a.on - b.on);
+  const RATES = BANK_RATE.map(([d, v]) => [num(d), v * 3]); let now = 0; const start = num(due), stopAt = num(until);
   let left = amount, added = 0, waiting = 0, days = 0; const steps = [], months = [];
-  const take = (upTo) => { while (pay.length && pay[0].date <= upTo) left = Math.max(0, left - pay.shift().amount); };
-  take(due);
-  for (let n = 1, from = due; from < until && left > 0; n++) {
-    const end = addMonths(due, n); const length = daysBetween(from, end); const open = left + added; let stop = from; const rates = [];
-    for (let i = 1; i <= length && left > 0; i++) {
-      const d = addDays(from, i); if (d > until) break;
+  const take = (upTo) => { while (pay.length && pay[0].on <= upTo) left = Math.max(0, left - pay.shift().amount); };
+  take(start);
+  for (let n = 1, from = start; from < stopAt && left > 0; n++) {
+    const end = num(addMonths(due, n)); const length = end - from; const open = left + added; let stop = from; const rates = [];
+    for (let d = from + 1; d <= end && d <= stopAt && left > 0; d++) {
       // The day a payment arrives still counts for the sum that was open that morning.
-      const r = rateOn(d) * 3; const last = steps.at(-1); if (!last || last.rate !== r) steps.push({ from: d, rate: r }); if (!rates.includes(r)) rates.push(r); stop = d;
+      while (now + 1 < RATES.length && RATES[now + 1][0] <= d) now++;
+      const r = RATES[now][1]; if (steps.at(-1)?.rate !== r) steps.push({ from: iso(d * DAY), rate: r }); if (!rates.includes(r)) rates.push(r); stop = d;
       waiting += ((left + added) * r) / 1200 / length; days++; take(d);
     }
-    months.push({ from: addDays(from, 1), to: stop, open: Math.round(open), rates, interest: waiting, days: daysBetween(from, stop) });
-    if (end <= until || left === 0) { added += waiting; waiting = 0; }
+    months.push({ from: iso((from + 1) * DAY), to: iso(stop * DAY), open: Math.round(open), rates, interest: waiting, days: stop - from });
+    if (end <= stopAt || left === 0) { added += waiting; waiting = 0; }
     from = end;
   }
   return { interest: Math.round(added + waiting), left, days, steps, months };
 }
 
 const NAMES = {
-  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'voucher no', 'vch no', 'invoice ref'],
-  buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'name'],
+  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'reference number', 'reference no', 'bill ref', 'bill ref no', 'voucher no', 'vch no', 'invoice ref'],
+  buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'customer name', 'name of party', 'debtor', 'name', 'ledger', 'particulars'],
   accepted: ['delivered', 'delivery date', 'accepted', 'acceptance date', 'accepted on', 'delivered on'],
   date: ['invoice date', 'date', 'bill date'],
   pending: ['pending amount', 'pending', 'balance', 'outstanding', 'outstanding amount', 'closing balance'],
@@ -238,27 +244,48 @@ function readBills(text, today) {
   if (unclosed) return { items: [], bad: [], error: 'A quote mark is opened and never closed, so the rows can\'t be told apart.' };
   return readRows(rows, today);
 }
+const HEADINGS = new Set([...Object.values(NAMES).flat(), 'overdue', 'overdue by days', 'by days', 'opening', 'no', 'bills receivable', 'party\'s']);
+/** Whether a cell is one of the headings this tool knows, and so safe to show to someone else. */
+const headingOf = (c) => HEADINGS.has(String(c).toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim());
 function heads(row) {
   const h = row.map((x) => String(x).toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim()), at = {}, used = new Set();
   for (const [k, names] of Object.entries(NAMES)) for (const n of names) { const i = h.findIndex((x, j) => x === n && !used.has(j)); if (i >= 0) { at[k] = i; used.add(i); break; } }
   return at;
 }
-const lacks = (at) => [['number', 'invoice number'], ['buyer', 'buyer']].filter(([k]) => at[k] === undefined).map(([, n]) => n).concat(at.amount === undefined && at.pending === undefined ? ['amount'] : [], at.accepted === undefined && at.date === undefined ? ['delivery date'] : []);
+const lacks = (at) => (at.number === undefined ? ['invoice number'] : []).concat(at.amount === undefined && at.pending === undefined ? ['amount'] : [], at.accepted === undefined && at.date === undefined ? ['delivery date'] : []);
+const TOTAL = /^((grand|sub|party|group|net)[\s-]*)?total( amount)?s?\s*:?$|^(carried over|brought forward)$/i; // the whole cell, as a buyer may be called Total Fasteners
 
-/** Rows from a file or a paste. Titles above the column names, blank lines and totals are passed over, as in a Tally report. */
+/**
+ * Rows from a file or a paste, in the shapes Tally's reports take. Titles, blank lines and totals are passed over.
+ * The column names may take two lines, and a buyer's name may stand on a line of its own above that buyer's bills.
+ */
 function readRows(rows, today) {
   if (!rows.length) return { items: [], bad: [], error: 'Nothing to read yet.' };
-  const maps = rows.slice(0, 20).map(heads); let top = maps.findIndex((m) => !lacks(m).length);
-  if (top < 0) { const best = maps.reduce((a, m, i) => (lacks(m).length < lacks(maps[a]).length ? i : a), 0); return { items: [], bad: [], error: `The columns need names. Missing: ${lacks(maps[best]).join(', ')}.` }; }
-  const at = maps[top]; const width = rows[top].length; const items = [], bad = []; let credits = 0;
-  rows.slice(top + 1).forEach((r, i) => {
-    const row = top + i + 2; const get = (k) => (at[k] === undefined ? '' : String(r[at[k]] ?? '').trim()); const no = (why) => bad.push({ row, why });
-    if (!get('number') && (!get('buyer') || /total/i.test(r.join(' ')))) { if (get('buyer') && !/total/i.test(r.join(' '))) no('no invoice number'); return undefined; }
+  const near = rows.slice(0, 30); let maps = near.map(heads), deep = 0; let top = maps.findIndex((m) => !lacks(m).length && m.buyer !== undefined);
+  if (top < 0) { const two = near.map((r, i) => heads(Array.from({ length: Math.max(r.length, rows[i + 1]?.length ?? 0) }, (_, j) => `${r[j] ?? ''} ${rows[i + 1]?.[j] ?? ''}`))); const t = two.findIndex((m) => !lacks(m).length && m.buyer !== undefined); if (t >= 0) { maps = two; top = t; deep = 1; } }
+  if (top < 0) top = maps.findIndex((m) => !lacks(m).length);
+  if (top < 0) { const best = maps.reduce((a, m, i) => (lacks(m).length < lacks(maps[a]).length ? i : a), 0); return { items: [], bad: [], error: `The columns need names. Missing: ${[...(maps[best].buyer === undefined ? ['buyer'] : []), ...lacks(maps[best])].join(', ')}.` }; }
+  const at = maps[top]; const width = Math.max(rows[top].length, deep ? rows[top + 1].length : 0); const items = [], bad = []; let credits = 0;
+  const cell = (r, k) => (at[k] === undefined ? '' : String(r[at[k]] ?? '').trim()); const moneyOf = (r) => cell(r, at.pending !== undefined ? 'pending' : 'amount');
+  // One buyer's own report names the buyer in a title. In a grouped report the name stands above the bills.
+  let over = near.slice(0, top).map((r) => /^(?:ledger|party|customer)\s*:\s*(.+)$/i.exec(r.filter(Boolean).join(' ').trim())?.[1]).find(Boolean) ?? ''; let head = null;
+  const endHead = () => { const own = head?.money ? items.filter((b) => key(b.buyer) === key(head.name)).reduce((x, b) => x + b.amount, 0) : 0; // a line that only adds up the bills above it is no news
+    if (head?.money && !head.used && own !== head.money) bad.push({ row: head.row, why: `an amount for ${head.name} with no invoice number` }); head = null; };
+  const body = rows.slice(top + 1 + deep); const signs = body.filter((r) => cell(r, 'number') && moneyOf(r)).map(moneyOf);
+  // Tally can write money owed to you as minus. That is safe to turn round only when no line says otherwise.
+  const flip = signs.length > 0 && signs.every((m) => /^-\s*[\d.,]+$/.test(m));
+  body.forEach((r, i) => {
+    const row = top + deep + i + 2; const no = (why) => bad.push({ row, why }); const full = r.map((c) => String(c ?? '').trim()).filter(Boolean); if (!full.length) return undefined;
+    if (!cell(r, 'number') && !day(cell(r, 'date')) && !day(cell(r, 'accepted'))) {
+      if (full.some((c) => TOTAL.test(c)) || full.every((c) => /^(amount|opening|pending|by days|days|name|on)$/i.test(c)) || full.every((c) => /^[-\d.,\s]*(cr|dr)?\.?$/i.test(c))) return undefined;
+      endHead(); over = full.find((c) => /\p{L}/u.test(c) && paise(c) === null) ?? over; head = { row, name: over, money: paise(moneyOf(r).replace(/^-/, '')) || 0, used: false }; return undefined; }
+    const get = (k) => (k === 'buyer' ? cell(r, 'buyer') || over : cell(r, k)); if (head && !cell(r, 'buyer')) head.used = true;
+    if (TOTAL.test(get('number'))) return undefined;
     if (r.length > width) return no('too many columns. Put amounts with commas in quotes');
-    const money = at.pending !== undefined ? get('pending') : get('amount');
+    const money = flip ? moneyOf(r).replace(/^-\s*/, '') : moneyOf(r);
     if (/^\(.*\)$|^-|\bcr\.?$/i.test(money)) { credits++; return undefined; }
     const accepted = get('accepted') ? day(get('accepted')) : null, date = get('date') ? day(get('date')) : null, amount = paise(money);
-    if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer');
+    if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer. In Tally, export Bills Receivable, which names each buyer');
     if ((get('accepted') && !accepted) || (get('date') && !date) || (!accepted && !date)) return no('date not understood');
     if (amount === 0) return undefined; if (!amount) return no('amount not understood');
     const start = accepted ?? date; if (start > today) return no('date is in the future'); if (start < FIRST) return no(`older than ${nice(FIRST)}, before the rate table starts`);
@@ -268,17 +295,20 @@ function readRows(rows, today) {
     const gap = dueOn && date ? daysBetween(date, dueOn) : 0; const agreed = x ? Number(x[1]) : gap > 0 ? gap : null;
     const paid = at.pending === undefined && get('paid') ? (/^[0.]+$/.test(get('paid')) ? 0 : paise(get('paid'))) : 0; if (paid === null) return no('paid amount not understood');
     const paidOn = get('paidOn') ? day(get('paidOn')) : null; if (paid && (!paidOn || paidOn > today)) return no('payment needs its date'); if (paid > amount) return no('paid more than the bill');
-    items.push({ number: get('number'), buyer: get('buyer'), start, guessed: !accepted, amount, agreed, termsFrom: x ? 'typed' : gap > 0 ? 'due date' : '', pendingOnly: at.pending !== undefined, payments: paid ? [{ date: paidOn, amount: paid }] : [], phone: get('phone').replace(/[^\d+]/g, ''), row });
+    items.push({ number: get('number'), buyer: get('buyer'), billed: date ?? accepted, start, guessed: !accepted, amount, agreed, termsFrom: x ? 'typed' : gap > 0 ? 'due date' : '', pendingOnly: at.pending !== undefined, payments: paid ? [{ date: paidOn, amount: paid }] : [], phone: get('phone').replace(/[^\d+]/g, ''), row });
     return undefined;
   });
+  endHead();
   // The same invoice on several lines is one bill with several payments, but only if the rest of the line agrees.
-  const merged = [];
-  for (const b of items) { const same = merged.find((m) => idOf(m) === idOf(b));
-    if (!same) merged.push(b); else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
+  const merged = [], found = new Map();
+  for (const b of items) { const same = found.get(idOf(b));
+    if (!same) { merged.push(b); found.set(idOf(b), b); } else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
   return { items: merged, bad, credits, error: '', has: at };
 }
 
-const idOf = (b) => `${key(b.buyer)}|${b.number.trim().toUpperCase()}`;
+// Bill numbers start again every April, so the same number in another financial year is another bill.
+const yearOf = (d) => Number(d.slice(0, 4)) - (d.slice(5, 7) < '04' ? 1 : 0);
+const idOf = (b) => `${key(b.buyer)}|${b.number.trim().toUpperCase()}|${yearOf(b.billed ?? b.start)}`;
 const paidSoFar = (b) => b.payments.reduce((s, p) => s + p.amount, 0);
 const openOf = (b) => b.amount - paidSoFar(b);
 
@@ -354,7 +384,7 @@ function claimSheet(g, today, me = '[your firm]') {
 const LIMIT = 30 * 1024 * 1024; // a sheet larger than this once unpacked is refused, so a bad file can't freeze the page
 const text = (b) => new TextDecoder().decode(b);
 const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => char(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => char(+n)).replace(/&amp;/g, '&');
-const char = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+const char = (n) => (n < 32 ? ' ' : n <= 0x10ffff ? String.fromCodePoint(n) : ''); // Tally's XML can hold control characters that XML itself forbids
 
 async function unpack(bytes) {
   let size = 0; const parts = []; const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
@@ -379,11 +409,20 @@ function zipList(bytes) {
 const column = (ref) => { let n = 0; for (const c of /^[A-Z]+/.exec(ref)?.[0] ?? '') n = n * 26 + c.charCodeAt(0) - 64; return n - 1; };
 const inner = (xml) => plain([...xml.matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g)].map((m) => m[1]).join(''));
 
+/** What each cell style writes beside a number. Tally keeps "Cr" and "Dr" there, and not in the cell's value. */
+function sides(styles) {
+  const codes = new Map([...styles.matchAll(/<(?:\w+:)?numFmt\b([^>]*)>/g)].map((m) => [/\bnumFmtId="(\d+)"/.exec(m[1])?.[1], plain(/\bformatCode="([^"]*)"/.exec(m[1])?.[1] ?? '')]));
+  const cells = /<(?:\w+:)?cellXfs\b[^>]*>([\s\S]*?)<\/(?:\w+:)?cellXfs>/.exec(styles)?.[1] ?? '';
+  return [...cells.matchAll(/<(?:\w+:)?xf\b([^>]*)>/g)].map((m) => { const parts = (codes.get(/\bnumFmtId="(\d+)"/.exec(m[1])?.[1]) ?? '').split(';').map((c) => /(?:^|[^a-z])(cr|dr)(?![a-z])/i.exec(c)?.[1].toLowerCase() ?? ''); return parts.some(Boolean) ? parts : null; });
+}
+/** A number with its side in words. The first part of a format is for plus, the second for minus. */
+function withSide(v, parts) { if (!parts || !/^-?\d/.test(v)) return v; const minus = v.startsWith('-'); const own = minus && parts.length > 1; const side = own ? parts[1] : parts[0]; return side ? `${own ? v.slice(1) : v} ${side === 'cr' ? 'Cr' : 'Dr'}` : v; }
+
 /** Every sheet that has rows, in the order of the workbook's file names. */
 async function readXlsx(bytes) {
   const zip = zipList(bytes); const names = [...zip.files.keys()].filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   if (!names.length) throw new Error('No sheet was found in this file. Is it an Excel .xlsx file?');
-  const shared = [...(await zip.read('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map((m) => inner(m[1])); const sheets = [];
+  const shared = [...(await zip.read('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map((m) => inner(m[1])); const side = sides(await zip.read('xl/styles.xml')); const sheets = [];
   for (const name of names) {
     const rows = [];
     for (const r of (await zip.read(name)).matchAll(/<(?:\w+:)?row\b([^>]*[^/])?>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
@@ -392,7 +431,7 @@ async function readXlsx(bytes) {
       for (const c of r[2].matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
         const ref = /\br="([A-Z]+)\d+"/.exec(c[1])?.[1]; const at = ref ? column(ref) : next; next = at + 1; if (at > 200) continue;
         const type = /\bt="(\w+)"/.exec(c[1])?.[1]; const v = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/.exec(c[2] ?? '')?.[1];
-        row[at] = (type === 's' ? shared[Number(v)] ?? '' : type === 'inlineStr' ? inner(c[2] ?? '') : plain(v ?? '')).trim();
+        row[at] = (type === 's' ? shared[Number(v)] ?? '' : type === 'inlineStr' ? inner(c[2] ?? '') : type === undefined || type === 'n' ? withSide(plain(v ?? ''), side[Number(/\bs="(\d+)"/.exec(c[1])?.[1])]) : plain(v ?? '')).trim();
       }
       const full = Array.from(row, (x) => x ?? ''); while (full.length && !full.at(-1)) full.pop(); rows.push(full);
     }
@@ -412,6 +451,12 @@ function readTallyXml(xml) {
   return [rows];
 }
 
+/** Tally can also export a report as a web page. */
+function readHtml(html) {
+  const rows = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((r) => [...r[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => plain(c[1].replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ')).replace(/\s+/g, ' ').trim()));
+  if (!rows.length) throw new Error('No table was found in this web page. Export the report as Excel.'); return [rows];
+}
+
 function decode(bytes) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes); if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
   if (bytes.length > 3 && bytes[1] === 0 && bytes[3] === 0) return new TextDecoder('utf-16le').decode(bytes); // Tally's own XML often has no mark
@@ -423,7 +468,7 @@ async function readFile(name, bytes) {
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return readXlsx(bytes);
   if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error('This is an old .xls file or one with a password. Open it in Excel and save it as .xlsx.');
   if (bytes[0] === 0x25 && bytes[1] === 0x50) throw new Error('A PDF can\'t be read here. Export the same report as Excel.');
-  const s = decode(bytes); if (/<BILLFIXED>/i.test(s)) return readTallyXml(s); if (/^\s*<(\?xml|ENVELOPE|html)/i.test(s)) throw new Error('This file is not a Bills Receivable export. Export that report as Excel or XML.');
+  const s = decode(bytes); if (/<BILLFIXED>/i.test(s)) return readTallyXml(s); if (/<table\b/i.test(s) && /<tr\b/i.test(s)) return readHtml(s); if (/^\s*<(\?xml|ENVELOPE|html|!doctype)/i.test(s)) throw new Error('This file is not a Bills Receivable export. Export that report as Excel or XML.');
   const { rows, unclosed } = splitRows(s); if (unclosed) throw new Error('A quote mark is opened and never closed, so the rows can\'t be told apart.'); return [rows];
 }
 
@@ -448,6 +493,9 @@ const WORDS = {
   none: ['Add your bills to see who is late.', 'कौन लेट है, यह देखने के लिए अपने बिल जोड़ें।'], fine: ['No buyer is late today.', 'आज कोई भुगतान लेट नहीं है।'], nothing: ['Nothing here yet.', 'यहां अभी कुछ नहीं है।'], paid: ['Paid', 'चुकाया'], noInt: ['None', 'नहीं'], notCounted: ['Not counted', 'गिना नहीं गया'], cap: ['{x} days agreed, the law stops at 45', '{x} दिन तय हुए, कानून में सीमा 45 दिन है'], edit: ['Change', 'बदलें'],
   d_medium: ["Medium firms can't claim under this law.", 'मध्यम उद्यम इस कानून में दावा नहीं कर सकते।'], d_trader: ['Traders are usually refused under this law.', 'व्यापारियों का दावा इस कानून में आमतौर पर नहीं माना जाता।'], d_udyam: ['Add your Udyam date to know whether this bill is covered.', 'यह बिल कानून में आता है या नहीं, जानने के लिए उद्यम की तारीख भरें।'], d_before: ['Supplied before your Udyam date, so it may be refused.', 'यह सप्लाई उद्यम पंजीकरण से पहले की है, इसलिए दावा खारिज हो सकता है।'],
   copy: ['Copy', 'कॉपी करें'], copied: ['Copied', 'कॉपी हो गया'], whatsapp: ['Open in WhatsApp', 'WhatsApp में खोलें'], close: ['Close', 'बंद करें'], save: ['Save', 'सेव करें'], phone: ['WhatsApp number', 'WhatsApp नंबर'], when: ['Day they will pay', 'भुगतान का दिन'], which: ['Bill', 'बिल'], howMuch: ['Amount', 'रकम'], day: ['Day it arrived', 'किस दिन मिला'], delivered: ['Delivered or accepted on', 'डिलीवरी या स्वीकार की तारीख'], agreed: ['Days agreed in writing', 'लिखित में तय दिन'], payDay: ['Day of the last payment', 'आखिरी भुगतान का दिन'],
+  showAll: ['Show all {x}', 'सभी {x} दिखाएं'],
+  sources: ['Read the rules yourself', 'नियम खुद पढ़ें'], act: ['The MSMED Act, sections 15 to 18', 'MSMED अधिनियम, धारा 15 से 18'], act26: ['The 2026 changes. The 45 days and the interest stay the same', '2026 के बदलाव। 45 दिन और ब्याज वही हैं'], rbi: ["RBI's Bank Rate notice of 4 December 2026", 'RBI की 4 दिसंबर 2026 की बैंक दर सूचना'],
+  trouble: ['If something looks wrong', 'अगर कुछ गलत लगे'], troubleText: ['Copy this report and send it to the person who gave you this page. It holds the shape of your file and no names, bill numbers or amounts.', 'यह रिपोर्ट कॉपी करके उसे भेजें जिसने आपको यह पेज दिया है। इसमें सिर्फ फाइल की बनावट है। नाम, बिल नंबर या रकम नहीं है।'], copyReport: ['Copy the report', 'रिपोर्ट कॉपी करें'],
   report: ['{a} added, {p} paid or part paid, {c} changed.', '{a} जोड़े, {p} में भुगतान मिला, {c} बदले।'], leftOut: ['{n} left out: {x}', '{n} छोड़े गए: {x}'], row: ['line', 'पंक्ति'], credits: ['{x} advances or credits were not counted.', '{x} एडवांस या क्रेडिट नहीं गिने गए।'], notSaved: ["This browser doesn't allow saving, so save a backup before you close the page.", 'यह ब्राउज़र सेव नहीं करने दे रहा, इसलिए पेज बंद करने से पहले बैकअप लें।'], badBackup: ['This is not a Dues desk backup.', 'यह Dues desk का बैकअप नहीं है।'], restored: ['Backup opened.', 'बैकअप खुल गया।'], check: ['Check the day and the amount.', 'तारीख और रकम जांचें।'], reset: ['Everything is erased.', 'सब मिटा दिया गया।'],
 };
 const say = (lang, k, fill = {}) => { const w = WORDS[k]; if (!w) throw new Error(`No words for ${k}`); return w[lang === 'hi' ? 1 : 0].replace(/\{(\w+)\}/g, (_, n) => fill[n] ?? ''); };
@@ -462,7 +510,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [], phones: {} };
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
-let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false;
+let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false, showAll = false, lastFile = null;
 let state = load();
 
 /** Accepts only data shaped like ours, so a damaged or foreign file can't break the page. */
@@ -470,7 +518,7 @@ function tidy(s) {
   if (!s || s.v !== 2 || !Array.isArray(s.bills)) return null;
   const good = s.bills.filter((b) => b && typeof b.number === 'string' && typeof b.buyer === 'string' && isDay(b.start) && b.start >= FIRST && Number.isInteger(b.amount) && b.amount > 0 && (b.agreed === null || Number.isInteger(b.agreed)) && Array.isArray(b.payments) && b.payments.every((p) => isDay(p?.date) && Number.isInteger(p.amount) && p.amount > 0) && openOf(b) >= 0);
   if (good.length !== s.bills.length) return null; const text = (x) => (typeof x === 'string' ? x : '');
-  return { ...EMPTY, lang: s.lang === 'hi' ? 'hi' : 'en', me: text(s.me), udyam: isDay(s.udyam) ? s.udyam : '', kind: ['maker', 'service', 'trader'].includes(s.kind) ? s.kind : 'maker', size: ['micro', 'small', 'medium'].includes(s.size) ? s.size : 'micro', bills: good.map((b) => ({ ...b, phone: text(b.phone) })), promises: (Array.isArray(s.promises) ? s.promises : []).filter((p) => p && typeof p.buyer === 'string' && isDay(p.date) && isDay(p.made)) };
+  return { ...EMPTY, lang: s.lang === 'hi' ? 'hi' : 'en', me: text(s.me), udyam: isDay(s.udyam) ? s.udyam : '', kind: ['maker', 'service', 'trader'].includes(s.kind) ? s.kind : 'maker', size: ['micro', 'small', 'medium'].includes(s.size) ? s.size : 'micro', bills: good.map((b) => ({ ...b, phone: text(b.phone), billed: isDay(b.billed) ? b.billed : b.start })), promises: (Array.isArray(s.promises) ? s.promises : []).filter((p) => p && typeof p.buyer === 'string' && isDay(p.date) && isDay(p.made)) };
 }
 function exampleState(lang) { return { ...EMPTY, ...EXAMPLE, lang, bills: readBills(EXAMPLE.bills, EXAMPLE.today).items, example: true }; }
 function load() { let s = null; try { s = tidy(JSON.parse(localStorage.getItem(KEY))); } catch { /* storage is off or holds something else */ } return s ?? exampleState('en'); }
@@ -506,7 +554,9 @@ function draw() {
   $('#count').innerHTML = [[rupees(shown.buyers.reduce((s, b) => s + b.left, 0)), t('late')], [rupees(shown.buyers.reduce((s, b) => s + b.interest, 0)), t('lawful')]].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
   const chase = shown.buyers.filter((b) => b.late.length || b.interest);
   $('#jobs').innerHTML = chase.map(job).join('') || `<li class="job"><p>${t(state.bills.length ? 'fine' : 'none')}</p></li>`;
-  $('#rows').innerHTML = shown.rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.left ? 0 : 1) - (b.r.left ? 0 : 1) || a.r.due.localeCompare(b.r.due)).map(({ r, i }) => `<div class="bill"><div><p><strong>${esc(r.number)}</strong></p><p class="soft">${esc(r.buyer)}</p></div>
+  const lines = shown.rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.left ? 0 : 1) - (b.r.left ? 0 : 1) || a.r.due.localeCompare(b.r.due)); const few = showAll ? lines : lines.slice(0, 50); $('#all').hidden = lines.length <= few.length; $('#all').textContent = t('showAll', { x: lines.length });
+  document.querySelector('main').classList.toggle('fresh', state.example || !state.bills.length);
+  $('#rows').innerHTML = few.map(({ r, i }) => `<div class="bill"><div><p><strong>${esc(r.number)}</strong></p><p class="soft">${esc(r.buyer)}</p></div>
     <div><p>${r.left ? rupees(r.left) : t('paid')}</p><p class="soft">${t('lastDay')}: ${nice(r.due)}</p><p class="soft">${t('soFar')}: ${r.doubt ? t('notCounted') : r.interest ? rupees(r.interest) : t('noInt')}</p>${r.capped ? `<p class="soft">${t('cap', { x: r.agreed })}</p>` : ''}</div><button data-edit="${i}" aria-label="${t('edit')} ${esc(r.number)}">${t('edit')}</button></div>`).join('') || `<p class="note" style="margin:0">${t('nothing')}</p>`;
   save(); if (!canSave) $('#r-data').textContent = t('notSaved');
 }
@@ -521,10 +571,17 @@ function take(read, full) {
 async function takeFile(file) {
   try {
     if (file.size > 20 * 1024 * 1024) throw new Error('This file is over 20 MB. Export a shorter period.');
-    const sheets = await readFile(file.name, new Uint8Array(await file.arrayBuffer())); const read = sheets.map((rows) => readRows(rows, now())); take(read.find((r) => !r.error) ?? read[0] ?? { error: 'The file is empty.' }, $('#full').checked);
-  } catch (e) { tell($('#r-bills'), e.message, true); }
+    const sheets = await readFile(file.name, new Uint8Array(await file.arrayBuffer())); const read = sheets.map((rows) => readRows(rows, now())); lastFile = { name: file.name, sheets, read }; take(read.find((r) => !r.error) ?? read[0] ?? { error: 'The file is empty.' }, $('#full').checked);
+  } catch (e) { lastFile = { name: file.name, sheets: [], read: [], error: e.message }; tell($('#r-bills'), e.message, true); }
 }
 
+/** What went into the reader and what came out, with every name, number and amount left out. */
+function trouble() {
+  const shape = (c) => (c === '' ? 'blank' : headingOf(c) ? `"${c}"` : day(c) ? 'date' : /^-?[\d.,]+$/.test(c) ? 'number' : /^-?[\d.,]+\s*(dr|cr)\.?$/i.test(c) ? `number ${c.slice(-2)}` : 'text');
+  const plainWhy = (w) => w.replace(/^an amount for .* with/, 'an amount for a buyer with').replace(/^invoice .* (is|has|appears|comes)/, 'invoice X $1'); const f = lastFile;
+  return [`Dues desk 0.3, ${now()}, language ${state.lang}`, `Saved: ${state.example ? 'example' : `${state.bills.length} bills, ${shown.buyers.length} buyers`}, ${canSave ? 'saving works' : 'saving is blocked'}`, `Screen: ${window.innerWidth} wide`, `Browser: ${navigator.userAgent}`, '',
+    ...(f ? [`File: ${/\.\w{1,5}$/.exec(f.name)?.[0] ?? 'no ending'}, ${f.sheets.length} sheets${f.error ? `, stopped: ${f.error}` : ''}`, ...f.sheets.slice(0, 3).flatMap((rows, i) => [`Sheet ${i + 1}: ${rows.length} lines, ${f.read[i].items.length} bills, ${f.read[i].credits ?? 0} credits, ${f.read[i].bad.length} left out${f.read[i].error ? `, ${f.read[i].error}` : ''}`, ...rows.slice(0, 12).map((r, n) => `  ${n + 1}: ${r.map((c) => shape(String(c))).join(' | ') || 'blank'}`), ...f.read[i].bad.slice(0, 10).map((b) => `  left out, line ${b.row}: ${plainWhy(b.why)}`)])] : ['No file added since the page was opened.'])].join('\n');
+}
 function showLetter(lang) { const b = shown.buyers[current]; $('#dlg textarea').value = letter(b, today(), me(), lang); for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang)); }
 function openText(title, sheet) { $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy'); $('#dlg').showModal(); }
 const field = (label, input) => `<label>${label}${input}</label>`;
@@ -539,7 +596,7 @@ const DO = {
   pay(i) { const b = shown.buyers[i]; const open = b.bills.filter((r) => r.left); ask(b.buyer, field(t('which'), `<select data-k="id">${open.map((r) => `<option value="${esc(idOf(r))}">${esc(r.number)}, ${rupees(r.left)}</option>`).join('')}</select>`) + field(t('howMuch'), '<input data-k="amount" inputmode="decimal">') + field(t('day'), `<input type="date" data-k="date" value="${today()}" max="${today()}">`), () => { const bill = saved(got('id')), a = paise(got('amount')), d = got('date'); if (!a || a > openOf(bill) || !isDay(d) || d > today()) return false; bill.payments.push({ date: d, amount: a }); bill.payments.sort((x, y) => x.date.localeCompare(y.date)); return true; }); },
   edit(i) { const r = shown.rows[i]; const bill = saved(idOf(r)), last = bill.payments.at(-1); ask(`${r.number}, ${r.buyer}`, field(t('delivered'), `<input type="date" data-k="start" value="${bill.start}" max="${today()}">`) + field(t('agreed'), `<input data-k="agreed" inputmode="numeric" value="${bill.agreed ?? ''}">`) + (last ? field(t('payDay'), `<input type="date" data-k="pay" value="${last.date}" max="${today()}">`) : '') + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(bill.phone)}">`), () => {
     const s = got('start'), a = got('agreed'), p = got('pay'); if (!isDay(s) || s > today() || s < FIRST || !/^\d{0,3}$/.test(a) || (last && (!isDay(p) || p > today()))) return false;
-    if (s !== bill.start) { bill.start = s; } bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
+    bill.billed ??= bill.start; bill.start = s; bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
     if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(r, got('phone')); return true; }); },
   print(i) { $('#paper').innerHTML = paper(shown.buyers[i]); window.print(); },
 };
@@ -559,6 +616,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.lang) { state.lang = b.dataset.lang; draw(); } else if (b.dataset.letterLang) showLetter(b.dataset.letterLang);
   else if (b.dataset.close !== undefined) b.closest('dialog').close();
   else if (b.id === 'new') { own(); fields(); draw(); } else if (b.id === 'pick') $('#file').click(); else if (b.id === 'restore') $('#backup-file').click();
+  else if (b.id === 'all') { showAll = true; draw(); } else if (b.id === 'copy-report') { $('#dlg textarea').value = trouble(); openText(t('trouble'), true); }
   else if (b.id === 'add-rows') take(readBills($('#t-bills').value, now()), $('#full').checked);
   else if (b.id === 'erase') { if (!eraseArmed) { eraseArmed = true; b.textContent = t('sure'); return; } eraseArmed = false; state = { ...structuredClone(EMPTY), lang: state.lang }; try { localStorage.removeItem(KEY); } catch { /* storage is off */ } fields(); draw(); $('#r-data').textContent = t('reset'); }
   else if (b.id === 'backup') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); a.download = `dues-desk-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
