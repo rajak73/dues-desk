@@ -52,28 +52,29 @@ export const lastDay = (accepted, agreed) => addDays(accepted, agreed === null ?
  */
 export function interest({ amount, due, until, payments = [] }) {
   if (until <= due) return { interest: 0, left: Math.max(0, amount - payments.filter((p) => p.date <= until).reduce((s, p) => s + p.amount, 0)), days: 0, steps: [], months: [] };
-  const pay = [...payments].filter((p) => p.date <= until).sort((a, b) => a.date.localeCompare(b.date));
+  const num = (d) => Date.parse(d) / DAY; const pay = payments.map((p) => ({ on: num(p.date), amount: p.amount })).filter((p) => p.on <= num(until)).sort((a, b) => a.on - b.on);
+  const RATES = BANK_RATE.map(([d, v]) => [num(d), v * 3]); let now = 0; const start = num(due), stopAt = num(until);
   let left = amount, added = 0, waiting = 0, days = 0; const steps = [], months = [];
-  const take = (upTo) => { while (pay.length && pay[0].date <= upTo) left = Math.max(0, left - pay.shift().amount); };
-  take(due);
-  for (let n = 1, from = due; from < until && left > 0; n++) {
-    const end = addMonths(due, n); const length = daysBetween(from, end); const open = left + added; let stop = from; const rates = [];
-    for (let i = 1; i <= length && left > 0; i++) {
-      const d = addDays(from, i); if (d > until) break;
+  const take = (upTo) => { while (pay.length && pay[0].on <= upTo) left = Math.max(0, left - pay.shift().amount); };
+  take(start);
+  for (let n = 1, from = start; from < stopAt && left > 0; n++) {
+    const end = num(addMonths(due, n)); const length = end - from; const open = left + added; let stop = from; const rates = [];
+    for (let d = from + 1; d <= end && d <= stopAt && left > 0; d++) {
       // The day a payment arrives still counts for the sum that was open that morning.
-      const r = rateOn(d) * 3; const last = steps.at(-1); if (!last || last.rate !== r) steps.push({ from: d, rate: r }); if (!rates.includes(r)) rates.push(r); stop = d;
+      while (now + 1 < RATES.length && RATES[now + 1][0] <= d) now++;
+      const r = RATES[now][1]; if (steps.at(-1)?.rate !== r) steps.push({ from: iso(d * DAY), rate: r }); if (!rates.includes(r)) rates.push(r); stop = d;
       waiting += ((left + added) * r) / 1200 / length; days++; take(d);
     }
-    months.push({ from: addDays(from, 1), to: stop, open: Math.round(open), rates, interest: waiting, days: daysBetween(from, stop) });
-    if (end <= until || left === 0) { added += waiting; waiting = 0; }
+    months.push({ from: iso((from + 1) * DAY), to: iso(stop * DAY), open: Math.round(open), rates, interest: waiting, days: stop - from });
+    if (end <= stopAt || left === 0) { added += waiting; waiting = 0; }
     from = end;
   }
   return { interest: Math.round(added + waiting), left, days, steps, months };
 }
 
 const NAMES = {
-  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'voucher no', 'vch no', 'invoice ref'],
-  buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'name'],
+  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'reference number', 'reference no', 'bill ref', 'bill ref no', 'voucher no', 'vch no', 'invoice ref'],
+  buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'customer name', 'name of party', 'debtor', 'name', 'ledger', 'particulars'],
   accepted: ['delivered', 'delivery date', 'accepted', 'acceptance date', 'accepted on', 'delivered on'],
   date: ['invoice date', 'date', 'bill date'],
   pending: ['pending amount', 'pending', 'balance', 'outstanding', 'outstanding amount', 'closing balance'],
@@ -98,27 +99,48 @@ export function readBills(text, today) {
   if (unclosed) return { items: [], bad: [], error: 'A quote mark is opened and never closed, so the rows can\'t be told apart.' };
   return readRows(rows, today);
 }
+const HEADINGS = new Set([...Object.values(NAMES).flat(), 'overdue', 'overdue by days', 'by days', 'opening', 'no', 'bills receivable', 'party\'s']);
+/** Whether a cell is one of the headings this tool knows, and so safe to show to someone else. */
+export const headingOf = (c) => HEADINGS.has(String(c).toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim());
 function heads(row) {
   const h = row.map((x) => String(x).toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim()), at = {}, used = new Set();
   for (const [k, names] of Object.entries(NAMES)) for (const n of names) { const i = h.findIndex((x, j) => x === n && !used.has(j)); if (i >= 0) { at[k] = i; used.add(i); break; } }
   return at;
 }
-const lacks = (at) => [['number', 'invoice number'], ['buyer', 'buyer']].filter(([k]) => at[k] === undefined).map(([, n]) => n).concat(at.amount === undefined && at.pending === undefined ? ['amount'] : [], at.accepted === undefined && at.date === undefined ? ['delivery date'] : []);
+const lacks = (at) => (at.number === undefined ? ['invoice number'] : []).concat(at.amount === undefined && at.pending === undefined ? ['amount'] : [], at.accepted === undefined && at.date === undefined ? ['delivery date'] : []);
+const TOTAL = /^((grand|sub|party|group|net)[\s-]*)?total( amount)?s?\s*:?$|^(carried over|brought forward)$/i; // the whole cell, as a buyer may be called Total Fasteners
 
-/** Rows from a file or a paste. Titles above the column names, blank lines and totals are passed over, as in a Tally report. */
+/**
+ * Rows from a file or a paste, in the shapes Tally's reports take. Titles, blank lines and totals are passed over.
+ * The column names may take two lines, and a buyer's name may stand on a line of its own above that buyer's bills.
+ */
 export function readRows(rows, today) {
   if (!rows.length) return { items: [], bad: [], error: 'Nothing to read yet.' };
-  const maps = rows.slice(0, 20).map(heads); let top = maps.findIndex((m) => !lacks(m).length);
-  if (top < 0) { const best = maps.reduce((a, m, i) => (lacks(m).length < lacks(maps[a]).length ? i : a), 0); return { items: [], bad: [], error: `The columns need names. Missing: ${lacks(maps[best]).join(', ')}.` }; }
-  const at = maps[top]; const width = rows[top].length; const items = [], bad = []; let credits = 0;
-  rows.slice(top + 1).forEach((r, i) => {
-    const row = top + i + 2; const get = (k) => (at[k] === undefined ? '' : String(r[at[k]] ?? '').trim()); const no = (why) => bad.push({ row, why });
-    if (!get('number') && (!get('buyer') || /total/i.test(r.join(' ')))) { if (get('buyer') && !/total/i.test(r.join(' '))) no('no invoice number'); return undefined; }
+  const near = rows.slice(0, 30); let maps = near.map(heads), deep = 0; let top = maps.findIndex((m) => !lacks(m).length && m.buyer !== undefined);
+  if (top < 0) { const two = near.map((r, i) => heads(Array.from({ length: Math.max(r.length, rows[i + 1]?.length ?? 0) }, (_, j) => `${r[j] ?? ''} ${rows[i + 1]?.[j] ?? ''}`))); const t = two.findIndex((m) => !lacks(m).length && m.buyer !== undefined); if (t >= 0) { maps = two; top = t; deep = 1; } }
+  if (top < 0) top = maps.findIndex((m) => !lacks(m).length);
+  if (top < 0) { const best = maps.reduce((a, m, i) => (lacks(m).length < lacks(maps[a]).length ? i : a), 0); return { items: [], bad: [], error: `The columns need names. Missing: ${[...(maps[best].buyer === undefined ? ['buyer'] : []), ...lacks(maps[best])].join(', ')}.` }; }
+  const at = maps[top]; const width = Math.max(rows[top].length, deep ? rows[top + 1].length : 0); const items = [], bad = []; let credits = 0;
+  const cell = (r, k) => (at[k] === undefined ? '' : String(r[at[k]] ?? '').trim()); const moneyOf = (r) => cell(r, at.pending !== undefined ? 'pending' : 'amount');
+  // One buyer's own report names the buyer in a title. In a grouped report the name stands above the bills.
+  let over = near.slice(0, top).map((r) => /^(?:ledger|party|customer)\s*:\s*(.+)$/i.exec(r.filter(Boolean).join(' ').trim())?.[1]).find(Boolean) ?? ''; let head = null;
+  const endHead = () => { const own = head?.money ? items.filter((b) => key(b.buyer) === key(head.name)).reduce((x, b) => x + b.amount, 0) : 0; // a line that only adds up the bills above it is no news
+    if (head?.money && !head.used && own !== head.money) bad.push({ row: head.row, why: `an amount for ${head.name} with no invoice number` }); head = null; };
+  const body = rows.slice(top + 1 + deep); const signs = body.filter((r) => cell(r, 'number') && moneyOf(r)).map(moneyOf);
+  // Tally can write money owed to you as minus. That is safe to turn round only when no line says otherwise.
+  const flip = signs.length > 0 && signs.every((m) => /^-\s*[\d.,]+$/.test(m));
+  body.forEach((r, i) => {
+    const row = top + deep + i + 2; const no = (why) => bad.push({ row, why }); const full = r.map((c) => String(c ?? '').trim()).filter(Boolean); if (!full.length) return undefined;
+    if (!cell(r, 'number') && !day(cell(r, 'date')) && !day(cell(r, 'accepted'))) {
+      if (full.some((c) => TOTAL.test(c)) || full.every((c) => /^(amount|opening|pending|by days|days|name|on)$/i.test(c)) || full.every((c) => /^[-\d.,\s]*(cr|dr)?\.?$/i.test(c))) return undefined;
+      endHead(); over = full.find((c) => /\p{L}/u.test(c) && paise(c) === null) ?? over; head = { row, name: over, money: paise(moneyOf(r).replace(/^-/, '')) || 0, used: false }; return undefined; }
+    const get = (k) => (k === 'buyer' ? cell(r, 'buyer') || over : cell(r, k)); if (head && !cell(r, 'buyer')) head.used = true;
+    if (TOTAL.test(get('number'))) return undefined;
     if (r.length > width) return no('too many columns. Put amounts with commas in quotes');
-    const money = at.pending !== undefined ? get('pending') : get('amount');
+    const money = flip ? moneyOf(r).replace(/^-\s*/, '') : moneyOf(r);
     if (/^\(.*\)$|^-|\bcr\.?$/i.test(money)) { credits++; return undefined; }
     const accepted = get('accepted') ? day(get('accepted')) : null, date = get('date') ? day(get('date')) : null, amount = paise(money);
-    if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer');
+    if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer. In Tally, export Bills Receivable, which names each buyer');
     if ((get('accepted') && !accepted) || (get('date') && !date) || (!accepted && !date)) return no('date not understood');
     if (amount === 0) return undefined; if (!amount) return no('amount not understood');
     const start = accepted ?? date; if (start > today) return no('date is in the future'); if (start < FIRST) return no(`older than ${nice(FIRST)}, before the rate table starts`);
@@ -128,17 +150,20 @@ export function readRows(rows, today) {
     const gap = dueOn && date ? daysBetween(date, dueOn) : 0; const agreed = x ? Number(x[1]) : gap > 0 ? gap : null;
     const paid = at.pending === undefined && get('paid') ? (/^[0.]+$/.test(get('paid')) ? 0 : paise(get('paid'))) : 0; if (paid === null) return no('paid amount not understood');
     const paidOn = get('paidOn') ? day(get('paidOn')) : null; if (paid && (!paidOn || paidOn > today)) return no('payment needs its date'); if (paid > amount) return no('paid more than the bill');
-    items.push({ number: get('number'), buyer: get('buyer'), start, guessed: !accepted, amount, agreed, termsFrom: x ? 'typed' : gap > 0 ? 'due date' : '', pendingOnly: at.pending !== undefined, payments: paid ? [{ date: paidOn, amount: paid }] : [], phone: get('phone').replace(/[^\d+]/g, ''), row });
+    items.push({ number: get('number'), buyer: get('buyer'), billed: date ?? accepted, start, guessed: !accepted, amount, agreed, termsFrom: x ? 'typed' : gap > 0 ? 'due date' : '', pendingOnly: at.pending !== undefined, payments: paid ? [{ date: paidOn, amount: paid }] : [], phone: get('phone').replace(/[^\d+]/g, ''), row });
     return undefined;
   });
+  endHead();
   // The same invoice on several lines is one bill with several payments, but only if the rest of the line agrees.
-  const merged = [];
-  for (const b of items) { const same = merged.find((m) => idOf(m) === idOf(b));
-    if (!same) merged.push(b); else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
+  const merged = [], found = new Map();
+  for (const b of items) { const same = found.get(idOf(b));
+    if (!same) { merged.push(b); found.set(idOf(b), b); } else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
   return { items: merged, bad, credits, error: '', has: at };
 }
 
-export const idOf = (b) => `${key(b.buyer)}|${b.number.trim().toUpperCase()}`;
+// Bill numbers start again every April, so the same number in another financial year is another bill.
+const yearOf = (d) => Number(d.slice(0, 4)) - (d.slice(5, 7) < '04' ? 1 : 0);
+export const idOf = (b) => `${key(b.buyer)}|${b.number.trim().toUpperCase()}|${yearOf(b.billed ?? b.start)}`;
 const paidSoFar = (b) => b.payments.reduce((s, p) => s + p.amount, 0);
 export const openOf = (b) => b.amount - paidSoFar(b);
 

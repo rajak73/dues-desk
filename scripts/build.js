@@ -8,4 +8,6 @@ if (/<\/script/i.test(script)) throw new Error('The code would close its own scr
 const page = read('web/index.html').replace('/*STYLE*/', () => read('web/style.css')).replace('/*SCRIPT*/', () => script);
 mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../dist/dues-desk.html', import.meta.url), page);
+mkdirSync(new URL('../docs/', import.meta.url), { recursive: true });
+writeFileSync(new URL('../docs/index.html', import.meta.url), page); // the copy a free GitHub Pages site would show
 console.log(`dist/dues-desk.html, ${Math.round(page.length / 1024)} KB`);
