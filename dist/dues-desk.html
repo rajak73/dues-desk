@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dues desk</title>
+<style>:root{--ink:#1d2a26;--soft:#56655f;--line:#d3dcd7;--paper:#fff;--desk:#eef3f0;--accent:#0a5f55;--good:#0b6b46;--good-bg:#e3f3eb;--bad:#a8321f;--bad-bg:#fbe9e5;--ask:#7a5200;--ask-bg:#fdf1d6;--field:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#e7efeb;--soft:#a2b3ab;--line:#35463f;--paper:#1a2622;--desk:#101a17;--accent:#7fd6c6;--good:#7fdcb2;--good-bg:#16382c;--bad:#ffab9b;--bad-bg:#42211c;--ask:#f5cd7a;--ask-bg:#3b2f14;--field:#141c2c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 20px 8px;max-width:1180px;margin:auto}
+h1{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--soft);max-width:62ch}
+header .early{margin-top:12px;padding:10px 12px;background:var(--ask-bg);color:var(--ask);border-radius:4px;max-width:78ch}
+main{max-width:1180px;margin:auto;padding:16px 20px 60px;display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+section{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px}
+h2{font-size:1.06rem;margin:0 0 12px}
+.stack{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+label{display:grid;gap:4px;font-size:.86rem;color:var(--soft)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+input.num{font-variant-numeric:tabular-nums}
+.rule{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--desk);font-size:.93rem}
+button{min-height:42px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+button.quiet{color:var(--soft);border-color:transparent;padding-inline:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ask{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.ask:first-of-type{border-top:0;padding-top:0}
+.ask p{margin:0;flex:1 1 260px}
+.yn{display:flex}
+.yn button{border-radius:0;min-width:62px}
+.yn button:first-child{border-radius:4px 0 0 4px}
+.yn button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.yn button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.result{position:sticky;top:14px}
+.verdict{border-radius:5px;padding:14px 16px;margin-bottom:14px}
+.verdict strong{display:block;font-size:1.24rem;line-height:1.25}
+.verdict p{margin:4px 0 0}
+.pass{background:var(--good-bg);color:var(--good)}
+.fail{background:var(--bad-bg);color:var(--bad)}
+.unknown{background:var(--ask-bg);color:var(--ask)}
+.test{padding:12px 0;border-top:1px solid var(--line)}
+.test h3{font-size:.97rem;margin:0;display:flex;justify-content:space-between;gap:10px}
+.test p{margin:4px 0 0;font-size:.92rem}
+.test .need{color:var(--soft)}
+.tag{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.or{margin:0;padding:6px 0 10px;color:var(--soft);font-size:.9rem;border-top:1px solid var(--line)}
+.bar{position:relative;height:10px;background:var(--desk);border:1px solid var(--line);border-radius:2px;margin:9px 0 3px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--good)}
+.bar.low i{background:var(--bad)}
+.bar b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.bar-note{font-size:.84rem;color:var(--soft);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.fix{border:1px solid var(--accent);border-radius:5px;padding:14px;margin:0 0 14px}
+.fix p{margin:0 0 10px}
+.note{font-size:.88rem;color:var(--soft);margin:12px 0 0}
+.saving{font-variant-numeric:tabular-nums;margin:0 0 14px}
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:min(620px,94vw);padding:20px}
+dialog::backdrop{background:rgb(10 16 30/.55)}
+textarea{min-height:200px;resize:vertical}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#file{display:none}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}.result{position:static}}
+@media (max-width:560px){header,main{padding-inline:14px}section{padding:16px}}
+.jobs{list-style:none;margin:0;padding:0}
+.job{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:6px}
+.job:first-child{border-top:0;padding-top:0}
+.job h3{margin:0;font-size:1.02rem;display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.job p{margin:0}
+.job .who{color:var(--soft);font-size:.9rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:500}
+.track{width:120px;height:9px;background:var(--desk);border:1px solid var(--line);position:relative;display:inline-block}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--good)}.track.low i{background:var(--bad)}
+.banner{padding:12px 14px;border-radius:5px;margin-bottom:14px}
+.count{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.count strong{font-size:1.5rem;display:block;line-height:1.1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Who owes you money, and what should you send today?</h1>
+  <p>For small Indian makers and service firms. Works out the last legal day to pay, the interest on each late bill, and the next letter. Nothing you type leaves this browser, and it is gone when you close the page.</p>
+  <p class="early"><strong>Early version.</strong> Not checked by a lawyer or an accountant. Show the figures to one of them before you send a demand or file a claim.</p>
+</header>
+<main>
+  <div class="stack">
+    <section aria-labelledby="h-t">
+      <h2 id="h-t">Buyers to chase, <span id="date"></span></h2>
+      <p id="example" class="note" style="margin:0 0 12px">This is an example with a made-up firm. <button class="quiet" id="new" style="color:var(--accent);text-decoration:underline">Start with your own</button></p>
+      <ul class="count" id="count"></ul>
+      <ul class="jobs" id="jobs"></ul>
+    </section>
+    <section aria-labelledby="h-r"><h2 id="h-r">Every bill</h2><div class="scroll"><table><thead><tr><th scope="col">Bill</th><th scope="col">Last day to pay</th><th scope="col">Still open</th><th scope="col">Interest so far</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+  </div>
+  <div class="stack">
+    <section aria-labelledby="h-m"><h2 id="h-m">1. Your firm</h2>
+      <div class="fields">
+        <label>Name on letters<input id="me"></label>
+        <label>Udyam registration date<input id="udyam" type="date"></label>
+        <label>What you do<select id="kind"><option value="maker">Make goods</option><option value="service">Provide services</option><option value="trader">Buy and resell</option></select></label>
+        <label>Size on your Udyam certificate<select id="size"><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></label>
+      </div>
+    </section>
+    <section aria-labelledby="h-b"><h2 id="h-b">2. Your bills</h2>
+      <label>Paste from Tally or a spreadsheet<textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on"></textarea></label>
+      <p class="note">The first line names the columns. Dates are day/month/year. The clock starts on the day the buyer accepted the goods, so use the delivery date and not the invoice date. Fill in agreed days only if they are in writing.</p>
+      <div id="r-bills" role="status"></div>
+    </section>
+    <section aria-labelledby="h-h"><h2 id="h-h">How the interest is worked out</h2>
+      <p class="note" style="margin:0">Three times the RBI Bank Rate, compounded each month, as section 16 of the MSMED Act says. Today that is <strong id="rate"></strong> a year. When the Bank Rate changed during a delay, each day uses the rate of that day. A council or court may do it another way. Payments are taken off the bill first, which gives the lower figure. The rates were last checked on 24 December 2026.</p>
+    </section>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><textarea aria-label="Text to copy"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy">Copy</button><button data-close>Close</button></div></dialog>
+<script>(() => {
+'use strict';
+const EXAMPLE = {"today":"2026-12-24","me":"Example Fasteners","udyam":"2021-04-12","kind":"maker","size":"small","bills":"Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on\nEF-118,Northline Motors Pvt Ltd,04/07/2026,\"2,85,000\",60,\"1,00,000\",15/09/2026\nEF-126,Northline Motors Pvt Ltd,11/08/2026,\"1,92,500\",60,,\nEF-131,Sagar Pumps,02/09/2026,\"74,800\",45,\"74,800\",20/11/2026\nEF-137,Sagar Pumps,20/10/2026,\"68,200\",45,,\nEF-140,Kaveri Agro Tools,28/10/2026,\"1,46,000\",30,,\nEF-149,Hill View Hardware,05/12/2026,\"22,400\",,,\nEF-151,Kaveri Agro Tools,10/12/2026,\"51,000\",30,,"};
+// Works out what late buyers owe a small Indian supplier under sections 15 and 16 of the MSMED Act, 2006.
+// All money is in whole paise. Dates are YYYY-MM-DD.
+
+const DAY = 86400000;
+// RBI Bank Rate by the day it took effect. Up to December 2025: RBI's published table. The 2026 rows: news of RBI's decisions.
+const BANK_RATE = [
+  ['2019-02-07', 6.5], ['2019-04-04', 6.25], ['2019-06-06', 6], ['2019-08-07', 5.65], ['2019-10-04', 5.4], ['2020-03-27', 4.65], ['2020-05-22', 4.25],
+  ['2022-05-04', 4.65], ['2022-06-08', 5.15], ['2022-08-05', 5.65], ['2022-09-30', 6.15], ['2022-12-07', 6.5], ['2023-02-08', 6.75],
+  ['2025-02-07', 6.5], ['2025-04-09', 6.25], ['2025-06-06', 5.75], ['2025-12-05', 5.5], ['2026-10-07', 5.75], ['2026-12-04', 6.25],
+];
+const RATES_CHECKED = '2026-12-24';
+const FIRST = BANK_RATE[0][0];
+
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const addDays = (d, n) => iso(Date.parse(d) + n * DAY);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+const nice = (d) => { const [y, m, x] = d.split('-'); return `${+x} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`; };
+function addMonths(d, n) { const [y, m, x] = d.split('-').map(Number); const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate(); return iso(Date.UTC(y, m - 1 + n, Math.min(x, last))); }
+const rateOn = (d) => { let r = null; for (const [from, v] of BANK_RATE) if (from <= d) r = v; return r; };
+
+// Indian amounts: 1,25,000.50, Rs 500, ₹500/-. Null when unsure.
+function paise(v) {
+  const s = String(v ?? '').trim().replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\s*(\/-|dr\.?)$/i, '').trim();
+  if (!/^(\d+|\d{1,3}(,\d{2,3})*,\d{3})(\.\d{1,2})?$/.test(s)) return null;
+  const [w, f = ''] = s.replace(/,/g, '').split('.'); return Number(w) * 100 + Number(f.padEnd(2, '0'));
+}
+function rupees(p) {
+  const whole = Math.round(p / 100); const s = String(Math.abs(whole)); const head = s.slice(0, -3);
+  return `${whole < 0 ? '-' : ''}Rs ${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
+}
+// Day first, as in India: 24/12/2026, 24-12-26, 24-Dec-2026, or 2026-12-24.
+function day(v) {
+  const s = String(v ?? '').trim(); let y, m, d, x;
+  if ((x = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) [, y, m, d] = x;
+  else if ((x = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(s))) [, d, m, y] = x;
+  else if ((x = /^(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(\d{2}|\d{4})$/i.exec(s))) { [, d, m, y] = x; m = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m.toLowerCase()) / 3 + 1; if (!Number.isInteger(m) || m < 1) return null; }
+  else return null;
+  if (String(y).length === 2) y = `20${y}`;
+  const t = new Date(Date.UTC(+y, m - 1, +d)); return t.getUTCMonth() === m - 1 && t.getUTCDate() === +d ? iso(t) : null;
+}
+
+/** Last day to pay. The written term counts only up to 45 days. With none in writing it is 15 days. */
+const lastDay = (accepted, agreed) => addDays(accepted, agreed === null ? 15 : Math.min(agreed, 45));
+
+/**
+ * Compound interest with monthly rests at three times the Bank Rate, day by day, using the rate in force on each day.
+ * Months are counted from the last day to pay. A part month earns simple interest. Payments reduce the bill first.
+ */
+function interest({ amount, due, until, payments = [] }) {
+  if (until <= due) return { interest: 0, left: Math.max(0, amount - payments.filter((p) => p.date <= until).reduce((s, p) => s + p.amount, 0)), days: 0, steps: [] };
+  const pay = [...payments].filter((p) => p.date <= until).sort((a, b) => a.date.localeCompare(b.date));
+  let left = amount, added = 0, waiting = 0, days = 0; const steps = [];
+  const take = (upTo) => { while (pay.length && pay[0].date <= upTo) left = Math.max(0, left - pay.shift().amount); };
+  take(due);
+  for (let n = 1, from = due; from < until && left > 0; n++) {
+    const end = addMonths(due, n); const length = daysBetween(from, end);
+    for (let i = 1; i <= length && left > 0; i++) {
+      const d = addDays(from, i); if (d > until) break;
+      // The day a payment arrives still counts for the sum that was open that morning.
+      const r = rateOn(d) * 3; const last = steps.at(-1); if (!last || last.rate !== r) steps.push({ from: d, rate: r });
+      waiting += ((left + added) * r) / 1200 / length; days++; take(d);
+    }
+    if (end <= until || left === 0) { added += waiting; waiting = 0; }
+    from = end;
+  }
+  return { interest: Math.round(added + waiting), left, days, steps };
+}
+
+const NAMES = {
+  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'voucher no'],
+  buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'name'],
+  accepted: ['delivered', 'delivery date', 'accepted', 'acceptance date', 'accepted on', 'delivered on'],
+  date: ['invoice date', 'date', 'bill date'],
+  amount: ['amount', 'invoice amount', 'bill amount', 'total'],
+  agreed: ['agreed days', 'credit days', 'terms', 'credit period', 'days agreed'],
+  paid: ['paid', 'paid amount', 'received', 'amount received'],
+  paidOn: ['paid on', 'payment date', 'received on', 'date paid'],
+};
+function splitRows(text) {
+  const src = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); const first = src.split('\n').find((l) => l.trim()) ?? ''; const sep = first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  const endRow = () => { row.push(cell.trim()); cell = ''; if (row.some(Boolean)) rows.push(row); row = []; };
+  for (let i = 0; i < src.length; i++) { const c = src[i];
+    if (quoted) { if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"' && !cell.trim()) { quoted = true; cell = ''; } else if (c === sep) { row.push(cell.trim()); cell = ''; } else if (c === '\n') endRow(); else cell += c; }
+  endRow(); return { rows, unclosed: quoted };
+}
+function readBills(text, today) {
+  const { rows, unclosed } = splitRows(text);
+  if (!rows.length) return { items: [], bad: [], error: 'Nothing to read yet.' };
+  if (unclosed) return { items: [], bad: [], error: 'A quote mark is opened and never closed, so the rows can\'t be told apart.' };
+  const h = rows[0].map((x) => x.toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim()), at = {}, used = new Set();
+  for (const [k, names] of Object.entries(NAMES)) for (const n of names) { const i = h.findIndex((x, j) => x === n && !used.has(j)); if (i >= 0) { at[k] = i; used.add(i); break; } }
+  const missing = [['number', 'invoice number'], ['buyer', 'buyer'], ['amount', 'amount']].filter(([k]) => at[k] === undefined).map(([, n]) => n);
+  if (at.accepted === undefined && at.date === undefined) missing.push('delivery date');
+  if (missing.length) return { items: [], bad: [], error: `The first line must name the columns. Missing: ${missing.join(', ')}.` };
+  const items = [], bad = [];
+  rows.slice(1).forEach((r, i) => {
+    const get = (k) => (at[k] === undefined ? '' : r[at[k]] ?? ''); const no = (why) => bad.push({ row: i + 2, why, short: r.length < rows[0].length });
+    if (r.length > rows[0].length) return no('too many columns. Put amounts with commas in quotes');
+    const accepted = get('accepted') ? day(get('accepted')) : null, date = get('date') ? day(get('date')) : null, amount = paise(get('amount'));
+    if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer');
+    if ((get('accepted') && !accepted) || (get('date') && !date) || (!accepted && !date)) return no('date not understood');
+    if (!amount) return no('amount not understood');
+    const start = accepted ?? date; if (start > today) return no('date is in the future'); if (start < FIRST) return no(`older than ${nice(FIRST)}, before the rate table starts`);
+    const t = get('agreed'); const x = /^(?:net\s*)?(\d{1,3})\s*(?:days?)?$/i.exec(t); if (t && !x) return no('agreed days not understood');
+    const paid = get('paid') ? (/^[0.]+$/.test(get('paid')) ? 0 : paise(get('paid'))) : 0; if (paid === null) return no('paid amount not understood');
+    const paidOn = get('paidOn') ? day(get('paidOn')) : null; if (paid && (!paidOn || paidOn > today)) return no('payment needs its date'); if (paid > amount) return no('paid more than the bill');
+    items.push({ number: get('number'), buyer: get('buyer'), start, guessed: !accepted, amount, agreed: x ? Number(x[1]) : null, payments: paid ? [{ date: paidOn, amount: paid }] : [], row: i + 2 });
+  });
+  // The same invoice on several lines is one bill with several payments, but only if the rest of the line agrees.
+  const merged = [];
+  for (const b of items) { const same = merged.find((m) => m.number.toUpperCase() === b.number.toUpperCase() && key(m.buyer) === key(b.buyer));
+    if (!same) merged.push(b); else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
+  return { items: merged, bad, error: '', has: at };
+}
+const key = (n) => n.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(m\/s|pvt|private|ltd|limited|llp)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** profile: { udyam: date or null, kind: 'maker' | 'service' | 'trader', size: 'micro' | 'small' | 'medium' } */
+function covered(bill, profile) {
+  if (profile.size === 'medium') return 'Medium firms can\'t claim under this law.';
+  if (profile.kind === 'trader') return 'Traders are usually refused under this law.';
+  if (!profile.udyam) return 'Add your Udyam date to know whether this bill is covered.';
+  if (bill.start < profile.udyam) return `Supplied before your Udyam date of ${nice(profile.udyam)}, so it may be refused.`;
+  return '';
+}
+
+function look(bills, today, profile) {
+  const rows = bills.map((b) => { const due = lastDay(b.start, b.agreed); const i = interest({ amount: b.amount, due, until: today, payments: b.payments }); const doubt = covered(b, profile);
+    return { ...b, due, late: Math.max(0, daysBetween(due, today)), left: i.left, interest: i.interest, steps: i.steps, doubt, capped: (b.agreed ?? 0) > 45, old: addMonths(due, 36) <= today }; });
+  const buyers = new Map();
+  for (const r of rows) { const k = key(r.buyer); const g = buyers.get(k) ?? { buyer: r.buyer, bills: [] }; g.bills.push(r); buyers.set(k, g); }
+  const list = [...buyers.values()].map((g) => { const late = g.bills.filter((r) => r.late && r.left).sort((a, b) => b.late - a.late); const all = g.bills.filter((r) => r.late && (r.left || r.interest));
+    const worst = late[0]?.late ?? 0;
+    return { ...g, late, claim: all, left: late.reduce((s, r) => s + r.left, 0), interest: all.filter((r) => !r.doubt).reduce((s, r) => s + r.interest, 0), worst, step: worst > 45 ? 'claim' : worst > 15 ? 'firm' : worst > 0 ? 'polite' : g.bills.some((r) => r.left) ? 'wait' : 'done' }; });
+  const order = { claim: 0, firm: 1, polite: 2, wait: 3, done: 4 };
+  return { rows, buyers: list.sort((a, b) => order[a.step] - order[b.step] || b.left - a.left || a.buyer.localeCompare(b.buyer)) };
+}
+
+const STEPS = {
+  claim: { tag: 'Over 45 days late', tone: 'fail', next: 'Send the written demand. If they still don\'t pay, take the claim sheet to the government\'s MSME dispute portal.' },
+  firm: { tag: 'Firm reminder', tone: 'unknown', next: 'Ask for a payment date in writing, and mention the interest.' },
+  polite: { tag: 'Polite reminder', tone: 'unknown', next: 'Send a short reminder. It may only be an oversight.' },
+  wait: { tag: 'Not due yet', tone: 'pass', next: '' }, done: { tag: 'Paid', tone: 'pass', next: '' },
+};
+const billLine = (r) => `Invoice ${r.number}: ${rupees(r.left)}, due on ${nice(r.due)}, ${r.late} day${r.late === 1 ? '' : 's'} late`;
+function letter(g, today, me = '[your firm]') {
+  if (!g.late.length) return ''; const many = g.late.length > 1; const sure = g.interest > 0; const list = g.late.map(billLine).join('\n');
+  if (g.step === 'polite') return `Hello,\n\nA short reminder that ${many ? 'these bills are' : 'this bill is'} now past the due date:\n\n${list}\n\nCould you tell us when the payment will reach us? If you have already paid, please share the reference.\n\nThank you,\n${me}`;
+  if (g.step === 'firm') return `Hello,\n\nWe have not received payment for ${many ? 'these bills' : 'this bill'}:\n\n${list}\n\nTotal: ${rupees(g.left)}. Please reply with the date on which you will pay.${sure ? ' We are a registered small enterprise, so late payment carries interest under the MSMED Act, 2006.' : ''}\n\nThank you,\n${me}`;
+  return `To: ${g.buyer}\nDate: ${nice(today)}\n\nSubject: Demand for overdue payment of ${rupees(g.left)}\n\nWe supplied you under the bills below, and they remain unpaid:\n\n${list}\n\n${sure ? `As a registered micro or small enterprise, we are entitled to interest under section 16 of the MSMED Act, 2006, compounded monthly at three times the Bank Rate of the Reserve Bank. Up to today this comes to ${rupees(g.interest)}, and it grows each day.\n\nPlease pay ${rupees(g.left + g.interest)} within 15 days of this letter. If not, we may refer the matter to the Micro and Small Enterprises Facilitation Council under section 18 of the Act.` : 'Please pay the full amount within 15 days of this letter, or tell us in writing if you dispute any part of it.'}\n\n${me}`;
+}
+function claimSheet(g, today, me = '[your firm]') {
+  const rows = g.claim.filter((r) => !r.doubt); if (!rows.length) return ''; const cut = (n) => (n / 100).toFixed(2);
+  const out = [['Supplier', me], ['Buyer', g.buyer], ['Worked out up to', nice(today)], [], ['Invoice', 'Delivered or accepted', 'Agreed days', 'Last day to pay', 'Days late', 'Bill (Rs)', 'Paid (Rs)', 'Still open (Rs)', 'Interest (Rs)', 'Yearly rate used'],
+    ...rows.map((r) => [r.number, `${nice(r.start)}${r.guessed ? ' (invoice date, check)' : ''}`, r.agreed ?? 'none in writing', nice(r.due), r.late, cut(r.amount), cut(r.payments.reduce((s, p) => s + p.amount, 0)), cut(r.left), cut(r.interest), r.steps.map((s) => `${s.rate}% from ${nice(s.from)}`).join('; ')]),
+    ['Total', '', '', '', '', '', '', cut(rows.reduce((s, r) => s + r.left, 0)), cut(rows.reduce((s, r) => s + r.interest, 0)), '']];
+  // A cell that starts like a formula is made plain text, so a buyer's name can't run anything in a spreadsheet.
+  const cell = (v) => { let s = String(v); if (/^[=+\-@\t]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return out.map((r) => r.map(cell).join(',')).join('\n');
+}
+
+
+
+const $ = (s, root = document) => root.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let example = true, shown = { buyers: [] };
+const today = () => (example ? EXAMPLE.today : now());
+const me = () => $('#me').value.trim() || '[your firm]';
+const NAME = { polite: 'Write the reminder', firm: 'Write the reminder', claim: 'Write the demand' };
+
+function draw() {
+  const t = today(); const bills = readBills($('#t-bills').value, t); const out = look(bills.items, t, { udyam: $('#udyam').value || null, kind: $('#kind').value, size: $('#size').value }); shown = out;
+  $('#date').textContent = nice(t); $('#example').hidden = !example; $('#rate').textContent = `${rateOn(t) * 3}%`;
+  const chase = out.buyers.filter((b) => ['claim', 'firm', 'polite'].includes(b.step) || (b.step !== 'done' && b.interest) || (b.step === 'done' && b.interest));
+  $('#count').innerHTML = [[rupees(out.buyers.reduce((s, b) => s + b.left, 0)), 'late'], [rupees(out.buyers.reduce((s, b) => s + b.interest, 0)), 'interest the law allows']].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
+  $('#jobs').innerHTML = chase.map((b) => { const i = out.buyers.indexOf(b); const s = STEPS[b.step]; const doubts = [...new Set(b.claim.map((r) => r.doubt).filter(Boolean))]; const guessed = b.claim.some((r) => r.guessed), old = b.claim.some((r) => r.old), paidLate = !b.late.length;
+    return `<li class="job"><h3>${esc(b.buyer)}<span class="tag ${paidLate ? 'unknown' : s.tone}">${paidLate ? 'Paid late' : s.tag}</span></h3>
+      <p>${paidLate ? `The late bill is paid. The law still allows ${rupees(b.interest)} in interest for the delay.` : `<strong>${rupees(b.left)}</strong> is late on ${b.late.length} bill${b.late.length === 1 ? '' : 's'}, the oldest by ${b.worst} days.${b.interest ? ` Interest so far is ${rupees(b.interest)}.` : ''} ${s.next}`}</p>
+      ${doubts.map((d) => `<p class="who">${esc(d)}</p>`).join('')}${guessed ? '<p class="who">Some dates are invoice dates. Check the delivery date before you rely on the days.</p>' : ''}${old ? '<p class="who">A bill is over three years past due. Ask a lawyer about time limits first.</p>' : ''}
+      <div class="row">${paidLate ? '' : `<button class="main" data-letter="${i}">${NAME[b.step]}</button>`}${b.interest && (b.step === 'claim' || paidLate) ? `<button data-sheet="${i}">Claim sheet</button>` : ''}</div></li>`; }).join('')
+    || `<li class="job"><p>${bills.items.length ? 'No buyer is late today.' : 'Paste your bills to see who is late.'}</p></li>`;
+  $('#rows').innerHTML = [...out.rows].sort((a, b) => a.due.localeCompare(b.due)).map((r) => `<tr><td>${esc(r.number)}<br><span style="color:var(--soft)">${esc(r.buyer)}</span></td><td>${nice(r.due)}${r.capped ? `<br><span style="color:var(--soft)">${r.agreed} days agreed, the law stops at 45</span>` : ''}</td><td style="white-space:nowrap">${r.left ? rupees(r.left) : 'Paid'}</td><td style="white-space:nowrap">${r.doubt ? 'Not counted' : r.interest ? rupees(r.interest) : 'None'}</td></tr>`).join('') || '<tr><td colspan="4">Nothing here yet.</td></tr>';
+  $('#r-bills').innerHTML = bills.error ? (bills.error === 'Nothing to read yet.' ? '' : `<p class="banner fail" style="margin-top:12px">${esc(bills.error)}</p>`) : `<p class="note">${bills.items.length} bills read.</p>${bills.bad.length ? `<p class="banner unknown" style="margin-top:12px">${bills.bad.length} left out: ${bills.bad.slice(0, 5).map((b) => `line ${b.row}, ${esc(b.why)}`).join('; ')}${bills.bad.length > 5 ? '; and more' : ''}.</p>` : ''}`;
+}
+function open(title, text) { $('#dlg-h').textContent = title; $('#dlg textarea').value = text; $('#dlg-copy').textContent = 'Copy'; $('#dlg').showModal(); }
+for (const s of ['#t-bills', '#udyam', '#kind', '#size']) $(s).addEventListener('input', draw);
+$('#new').addEventListener('click', () => { example = false; for (const s of ['#t-bills', '#me', '#udyam']) $(s).value = ''; draw(); $('#me').focus(); });
+$('#jobs').addEventListener('click', (e) => {
+  const l = e.target.closest('[data-letter]'), s = e.target.closest('[data-sheet]');
+  if (l) { const b = shown.buyers[l.dataset.letter]; open(`For ${b.buyer}`, letter(b, today(), me())); }
+  if (s) { const b = shown.buyers[s.dataset.sheet]; open('Claim sheet, to paste into a spreadsheet', claimSheet(b, today(), me())); }
+});
+$('#dlg').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-close]')) $('#dlg').close();
+  if (e.target.id === 'dlg-copy') { const t = $('#dlg textarea'); try { await navigator.clipboard.writeText(t.value); $('#dlg-copy').textContent = 'Copied'; } catch { t.select(); $('#dlg-copy').textContent = 'Press Ctrl+C'; } }
+});
+$('#me').value = EXAMPLE.me; $('#udyam').value = EXAMPLE.udyam; $('#kind').value = EXAMPLE.kind; $('#size').value = EXAMPLE.size; $('#t-bills').value = EXAMPLE.bills; draw();
+
+})();</script>
+</body>
+</html>
