@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="See which buyers are late, the interest the MSMED Act allows, and the next letter to send. Your bills stay on your device.">
 <title>Dues desk</title>
 <style>/*STYLE*/</style>
 </head>
@@ -21,14 +23,14 @@
       <ul class="count" id="count"></ul>
       <ul class="jobs" id="jobs"></ul>
     </section>
-    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div></section>
+    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div><button id="all" hidden></button></section>
   </div>
   <div class="stack">
     <section aria-labelledby="h-b"><h2 id="h-b" data-t="add"></h2>
       <p class="note" style="margin:0 0 12px" data-t="addHelp"></p>
       <label class="check"><input type="checkbox" id="full"><span data-t="full"></span></label>
       <div class="row" style="margin-top:12px"><button class="main" id="pick" data-t="pick"></button></div>
-      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv">
+      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv,.htm,.html,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/xml,application/xml,text/plain,text/html">
       <div id="r-bills" role="status"></div>
       <details><summary data-t="paste"></summary>
         <label style="margin-top:10px"><span class="sr" data-t="paste"></span><textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone"></textarea></label>
@@ -45,7 +47,8 @@
     </section>
     <section aria-labelledby="h-s"><h2 id="h-s" data-t="safe"></h2><p class="note" style="margin:0 0 12px" data-t="safeText"></p>
       <div class="row"><button id="backup" data-t="backup"></button><button id="restore" data-t="restore"></button><button class="quiet" id="erase" data-t="erase"></button></div><input type="file" id="backup-file" accept=".json" hidden><p class="note" id="r-data" role="status"></p></section>
-    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p></section>
+    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p><p class="note" data-t="sources"></p><ul class="note links"><li><a href="https://dcmsme.gov.in/old/MSMED2006.pdf" target="_blank" rel="noopener noreferrer" data-t="act"></a></li><li><a href="https://egazette.gov.in/WriteReadData/2026/275448.pdf" target="_blank" rel="noopener noreferrer" data-t="act26"></a></li><li><a href="https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64117" target="_blank" rel="noopener noreferrer" data-t="rbi"></a></li></ul></section>
+    <section aria-labelledby="h-w"><h2 id="h-w" data-t="trouble"></h2><p class="note" style="margin:0 0 12px" data-t="troubleText"></p><button id="copy-report" data-t="copyReport"></button></section>
   </div>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
