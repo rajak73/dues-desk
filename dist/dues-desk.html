@@ -80,52 +80,69 @@ th{color:var(--soft);font-weight:500}
 .banner{padding:12px 14px;border-radius:5px;margin-bottom:14px}
 .count{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
 .count strong{font-size:1.5rem;display:block;line-height:1.1}
+.lang{margin-bottom:14px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.92rem}.check input{width:22px;min-height:22px;flex:none}
+details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;color:var(--accent)}
+.bill{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:2px 14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 5.5rem;font-size:.93rem;font-variant-numeric:tabular-nums}
+.bill:first-child{border-top:0;padding-top:0}.bill p{margin:0}.bill .soft{color:var(--soft);font-size:.86rem}.bill button{align-self:start}
+#paper{display:none}
+@media (max-width:560px){.bill{grid-template-columns:minmax(0,1fr) 5.5rem}.bill>div:nth-child(2){grid-column:1}.bill button{grid-column:2;grid-row:1}}
+@media print{body{background:#fff;color:#000}header,main,dialog{display:none}#paper{display:block;font:11pt/1.45 Georgia,"Noto Serif",serif;color:#000}#paper h1{font-size:16pt}#paper h2{font-size:12pt;margin:16pt 0 6pt}#paper table{font-size:9.5pt}#paper th,#paper td{border-bottom:1px solid #999;color:#000;padding:4pt 8pt 4pt 0}#paper tr{break-inside:avoid}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Who owes you money, and what should you send today?</h1>
-  <p>For small Indian makers and service firms. Works out the last legal day to pay, the interest on each late bill, and the next letter. Nothing you type leaves this browser, and it is gone when you close the page.</p>
-  <p class="early"><strong>Early version.</strong> Not checked by a lawyer or an accountant. Show the figures to one of them before you send a demand or file a claim.</p>
+  <div class="row lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="hi" lang="hi">हिन्दी</button></div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <p class="early" data-h="early"></p>
 </header>
 <main>
   <div class="stack">
     <section aria-labelledby="h-t">
-      <h2 id="h-t">Buyers to chase, <span id="date"></span></h2>
-      <p id="example" class="note" style="margin:0 0 12px">This is an example with a made-up firm. <button class="quiet" id="new" style="color:var(--accent);text-decoration:underline">Start with your own</button></p>
+      <h2 id="h-t"><span data-t="chase"></span>, <span id="date"></span></h2>
+      <p id="example" class="note" style="margin:0 0 12px"><span data-t="example"></span> <button class="quiet" id="new" data-t="start" style="color:var(--accent);text-decoration:underline"></button></p>
       <ul class="count" id="count"></ul>
       <ul class="jobs" id="jobs"></ul>
     </section>
-    <section aria-labelledby="h-r"><h2 id="h-r">Every bill</h2><div class="scroll"><table><thead><tr><th scope="col">Bill</th><th scope="col">Last day to pay</th><th scope="col">Still open</th><th scope="col">Interest so far</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div></section>
   </div>
   <div class="stack">
-    <section aria-labelledby="h-m"><h2 id="h-m">1. Your firm</h2>
+    <section aria-labelledby="h-b"><h2 id="h-b" data-t="add"></h2>
+      <p class="note" style="margin:0 0 12px" data-t="addHelp"></p>
+      <label class="check"><input type="checkbox" id="full"><span data-t="full"></span></label>
+      <div class="row" style="margin-top:12px"><button class="main" id="pick" data-t="pick"></button></div>
+      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv">
+      <div id="r-bills" role="status"></div>
+      <details><summary data-t="paste"></summary>
+        <label style="margin-top:10px"><span class="sr" data-t="paste"></span><textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone"></textarea></label>
+        <p class="note" data-t="pasteHelp"></p><div class="row" style="margin-top:10px"><button id="add-rows" data-t="addRows"></button></div>
+      </details>
+    </section>
+    <section aria-labelledby="h-m"><h2 id="h-m" data-t="firm"></h2>
       <div class="fields">
-        <label>Name on letters<input id="me"></label>
-        <label>Udyam registration date<input id="udyam" type="date"></label>
-        <label>What you do<select id="kind"><option value="maker">Make goods</option><option value="service">Provide services</option><option value="trader">Buy and resell</option></select></label>
-        <label>Size on your Udyam certificate<select id="size"><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></label>
+        <label><span data-t="name"></span><input id="me"></label>
+        <label><span data-t="udyam"></span><input id="udyam" type="date"></label>
+        <label><span data-t="does"></span><select id="kind"><option value="maker" data-t="maker"></option><option value="service" data-t="service"></option><option value="trader" data-t="trader"></option></select></label>
+        <label><span data-t="size"></span><select id="size"><option value="micro" data-t="micro"></option><option value="small" data-t="small"></option><option value="medium" data-t="medium"></option></select></label>
       </div>
     </section>
-    <section aria-labelledby="h-b"><h2 id="h-b">2. Your bills</h2>
-      <label>Paste from Tally or a spreadsheet<textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on"></textarea></label>
-      <p class="note">The first line names the columns. Dates are day/month/year. The clock starts on the day the buyer accepted the goods, so use the delivery date and not the invoice date. Fill in agreed days only if they are in writing.</p>
-      <div id="r-bills" role="status"></div>
-    </section>
-    <section aria-labelledby="h-h"><h2 id="h-h">How the interest is worked out</h2>
-      <p class="note" style="margin:0">Three times the RBI Bank Rate, compounded each month, as section 16 of the MSMED Act says. Today that is <strong id="rate"></strong> a year. When the Bank Rate changed during a delay, each day uses the rate of that day. A council or court may do it another way. Payments are taken off the bill first, which gives the lower figure. The rates were last checked on 24 December 2026.</p>
-    </section>
+    <section aria-labelledby="h-s"><h2 id="h-s" data-t="safe"></h2><p class="note" style="margin:0 0 12px" data-t="safeText"></p>
+      <div class="row"><button id="backup" data-t="backup"></button><button id="restore" data-t="restore"></button><button class="quiet" id="erase" data-t="erase"></button></div><input type="file" id="backup-file" accept=".json" hidden><p class="note" id="r-data" role="status"></p></section>
+    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p></section>
   </div>
 </main>
-<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><textarea aria-label="Text to copy"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy">Copy</button><button data-close>Close</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
+<dialog id="ask" aria-labelledby="ask-h"><form><h2 id="ask-h"></h2><div id="ask-body" class="fields" style="grid-template-columns:minmax(0,1fr)"></div><p class="note" id="ask-r" role="status"></p><div class="row" style="margin-top:12px"><button class="main" type="submit" data-t="save"></button><button type="button" data-close data-t="close"></button></div></form></dialog>
+<div id="paper"></div>
 <script>(() => {
 'use strict';
-const EXAMPLE = {"today":"2026-12-24","me":"Example Fasteners","udyam":"2021-04-12","kind":"maker","size":"small","bills":"Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on\nEF-118,Northline Motors Pvt Ltd,04/07/2026,\"2,85,000\",60,\"1,00,000\",15/09/2026\nEF-126,Northline Motors Pvt Ltd,11/08/2026,\"1,92,500\",60,,\nEF-131,Sagar Pumps,02/09/2026,\"74,800\",45,\"74,800\",20/11/2026\nEF-137,Sagar Pumps,20/10/2026,\"68,200\",45,,\nEF-140,Kaveri Agro Tools,28/10/2026,\"1,46,000\",30,,\nEF-149,Hill View Hardware,05/12/2026,\"22,400\",,,\nEF-151,Kaveri Agro Tools,10/12/2026,\"51,000\",30,,"};
+const EXAMPLE = {"today":"2026-12-24","promises":[{"buyer":"Kaveri Agro Tools","date":"2026-12-18","made":"2026-12-08"},{"buyer":"Sagar Pumps","date":"2026-12-29","made":"2026-12-22"}],"me":"Example Fasteners","udyam":"2021-04-12","kind":"maker","size":"small","bills":"Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on\nEF-118,Northline Motors Pvt Ltd,04/07/2026,\"2,85,000\",60,\"1,00,000\",15/09/2026\nEF-126,Northline Motors Pvt Ltd,11/08/2026,\"1,92,500\",60,,\nEF-131,Sagar Pumps,02/09/2026,\"74,800\",45,\"74,800\",20/11/2026\nEF-137,Sagar Pumps,20/10/2026,\"68,200\",45,,\nEF-140,Kaveri Agro Tools,28/10/2026,\"1,46,000\",30,,\nEF-149,Hill View Hardware,05/12/2026,\"22,400\",,,\nEF-151,Kaveri Agro Tools,10/12/2026,\"51,000\",30,,"};
 // Works out what late buyers owe a small Indian supplier under sections 15 and 16 of the MSMED Act, 2006.
 // All money is in whole paise. Dates are YYYY-MM-DD.
 
 const DAY = 86400000;
-// RBI Bank Rate by the day it took effect. Up to December 2025: RBI's published table. The 2026 rows: news of RBI's decisions.
+// RBI Bank Rate by the day it took effect. Up to December 2025: RBI's published table. The 2026 rows: RBI's press releases of those days.
 const BANK_RATE = [
   ['2019-02-07', 6.5], ['2019-04-04', 6.25], ['2019-06-06', 6], ['2019-08-07', 5.65], ['2019-10-04', 5.4], ['2020-03-27', 4.65], ['2020-05-22', 4.25],
   ['2022-05-04', 4.65], ['2022-06-08', 5.15], ['2022-08-05', 5.65], ['2022-09-30', 6.15], ['2022-12-07', 6.5], ['2023-02-08', 6.75],
@@ -144,17 +161,21 @@ const rateOn = (d) => { let r = null; for (const [from, v] of BANK_RATE) if (fro
 // Indian amounts: 1,25,000.50, Rs 500, ₹500/-. Null when unsure.
 function paise(v) {
   const s = String(v ?? '').trim().replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\s*(\/-|dr\.?)$/i, '').trim();
-  if (!/^(\d+|\d{1,3}(,\d{2,3})*,\d{3})(\.\d{1,2})?$/.test(s)) return null;
+  if (!/^(\d+|\d{1,3}(,\d{2,3})*,\d{3})(\.\d+)?$/.test(s)) return null;
+  // Excel can store 1234.5 as 1234.4999999998. Anything else with three or more decimals is not an amount.
+  if (/\.\d{3,}$/.test(s)) { const n = Number(s.replace(/,/g, '')) * 100; return Math.abs(n - Math.round(n)) < 1e-4 ? Math.round(n) : null; }
   const [w, f = ''] = s.replace(/,/g, '').split('.'); return Number(w) * 100 + Number(f.padEnd(2, '0'));
 }
 function rupees(p) {
   const whole = Math.round(p / 100); const s = String(Math.abs(whole)); const head = s.slice(0, -3);
   return `${whole < 0 ? '-' : ''}Rs ${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
 }
-// Day first, as in India: 24/12/2026, 24-12-26, 24-Dec-2026, or 2026-12-24.
+// Day first, as in India: 24/12/2026, 24-12-26, 24-Dec-2026. Also 2026-12-24, Tally's 20261224 and Excel's day number.
 function day(v) {
   const s = String(v ?? '').trim(); let y, m, d, x;
-  if ((x = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) [, y, m, d] = x;
+  if (/^[3-6]\d{4}(\.\d+)?$/.test(s)) return iso(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * DAY); // how Excel stores a day
+  if ((x = /^(20\d{2})(\d{2})(\d{2})$/.exec(s))) [, y, m, d] = x;
+  else if ((x = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) [, y, m, d] = x;
   else if ((x = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(s))) [, d, m, y] = x;
   else if ((x = /^(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(\d{2}|\d{4})$/i.exec(s))) { [, d, m, y] = x; m = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m.toLowerCase()) / 3 + 1; if (!Number.isInteger(m) || m < 1) return null; }
   else return null;
@@ -170,32 +191,36 @@ const lastDay = (accepted, agreed) => addDays(accepted, agreed === null ? 15 : M
  * Months are counted from the last day to pay. A part month earns simple interest. Payments reduce the bill first.
  */
 function interest({ amount, due, until, payments = [] }) {
-  if (until <= due) return { interest: 0, left: Math.max(0, amount - payments.filter((p) => p.date <= until).reduce((s, p) => s + p.amount, 0)), days: 0, steps: [] };
+  if (until <= due) return { interest: 0, left: Math.max(0, amount - payments.filter((p) => p.date <= until).reduce((s, p) => s + p.amount, 0)), days: 0, steps: [], months: [] };
   const pay = [...payments].filter((p) => p.date <= until).sort((a, b) => a.date.localeCompare(b.date));
-  let left = amount, added = 0, waiting = 0, days = 0; const steps = [];
+  let left = amount, added = 0, waiting = 0, days = 0; const steps = [], months = [];
   const take = (upTo) => { while (pay.length && pay[0].date <= upTo) left = Math.max(0, left - pay.shift().amount); };
   take(due);
   for (let n = 1, from = due; from < until && left > 0; n++) {
-    const end = addMonths(due, n); const length = daysBetween(from, end);
+    const end = addMonths(due, n); const length = daysBetween(from, end); const open = left + added; let stop = from; const rates = [];
     for (let i = 1; i <= length && left > 0; i++) {
       const d = addDays(from, i); if (d > until) break;
       // The day a payment arrives still counts for the sum that was open that morning.
-      const r = rateOn(d) * 3; const last = steps.at(-1); if (!last || last.rate !== r) steps.push({ from: d, rate: r });
+      const r = rateOn(d) * 3; const last = steps.at(-1); if (!last || last.rate !== r) steps.push({ from: d, rate: r }); if (!rates.includes(r)) rates.push(r); stop = d;
       waiting += ((left + added) * r) / 1200 / length; days++; take(d);
     }
+    months.push({ from: addDays(from, 1), to: stop, open: Math.round(open), rates, interest: waiting, days: daysBetween(from, stop) });
     if (end <= until || left === 0) { added += waiting; waiting = 0; }
     from = end;
   }
-  return { interest: Math.round(added + waiting), left, days, steps };
+  return { interest: Math.round(added + waiting), left, days, steps, months };
 }
 
 const NAMES = {
-  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'voucher no'],
+  number: ['invoice', 'invoice no', 'invoice number', 'bill no', 'bill number', 'ref no', 'ref', 'voucher no', 'vch no', 'invoice ref'],
   buyer: ['buyer', 'party', 'party name', 'party\'s name', 'customer', 'name'],
   accepted: ['delivered', 'delivery date', 'accepted', 'acceptance date', 'accepted on', 'delivered on'],
   date: ['invoice date', 'date', 'bill date'],
-  amount: ['amount', 'invoice amount', 'bill amount', 'total'],
+  pending: ['pending amount', 'pending', 'balance', 'outstanding', 'outstanding amount', 'closing balance'],
+  amount: ['amount', 'invoice amount', 'bill amount', 'opening amount', 'total'],
   agreed: ['agreed days', 'credit days', 'terms', 'credit period', 'days agreed'],
+  dueOn: ['due on', 'due date', 'overdue on'],
+  phone: ['phone', 'mobile', 'whatsapp', 'contact'],
   paid: ['paid', 'paid amount', 'received', 'amount received'],
   paidOn: ['paid on', 'payment date', 'received on', 'date paid'],
 };
@@ -210,32 +235,67 @@ function splitRows(text) {
 }
 function readBills(text, today) {
   const { rows, unclosed } = splitRows(text);
-  if (!rows.length) return { items: [], bad: [], error: 'Nothing to read yet.' };
   if (unclosed) return { items: [], bad: [], error: 'A quote mark is opened and never closed, so the rows can\'t be told apart.' };
-  const h = rows[0].map((x) => x.toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim()), at = {}, used = new Set();
+  return readRows(rows, today);
+}
+function heads(row) {
+  const h = row.map((x) => String(x).toLowerCase().replace(/[._:]/g, ' ').replace(/\s+/g, ' ').trim()), at = {}, used = new Set();
   for (const [k, names] of Object.entries(NAMES)) for (const n of names) { const i = h.findIndex((x, j) => x === n && !used.has(j)); if (i >= 0) { at[k] = i; used.add(i); break; } }
-  const missing = [['number', 'invoice number'], ['buyer', 'buyer'], ['amount', 'amount']].filter(([k]) => at[k] === undefined).map(([, n]) => n);
-  if (at.accepted === undefined && at.date === undefined) missing.push('delivery date');
-  if (missing.length) return { items: [], bad: [], error: `The first line must name the columns. Missing: ${missing.join(', ')}.` };
-  const items = [], bad = [];
-  rows.slice(1).forEach((r, i) => {
-    const get = (k) => (at[k] === undefined ? '' : r[at[k]] ?? ''); const no = (why) => bad.push({ row: i + 2, why, short: r.length < rows[0].length });
-    if (r.length > rows[0].length) return no('too many columns. Put amounts with commas in quotes');
-    const accepted = get('accepted') ? day(get('accepted')) : null, date = get('date') ? day(get('date')) : null, amount = paise(get('amount'));
+  return at;
+}
+const lacks = (at) => [['number', 'invoice number'], ['buyer', 'buyer']].filter(([k]) => at[k] === undefined).map(([, n]) => n).concat(at.amount === undefined && at.pending === undefined ? ['amount'] : [], at.accepted === undefined && at.date === undefined ? ['delivery date'] : []);
+
+/** Rows from a file or a paste. Titles above the column names, blank lines and totals are passed over, as in a Tally report. */
+function readRows(rows, today) {
+  if (!rows.length) return { items: [], bad: [], error: 'Nothing to read yet.' };
+  const maps = rows.slice(0, 20).map(heads); let top = maps.findIndex((m) => !lacks(m).length);
+  if (top < 0) { const best = maps.reduce((a, m, i) => (lacks(m).length < lacks(maps[a]).length ? i : a), 0); return { items: [], bad: [], error: `The columns need names. Missing: ${lacks(maps[best]).join(', ')}.` }; }
+  const at = maps[top]; const width = rows[top].length; const items = [], bad = []; let credits = 0;
+  rows.slice(top + 1).forEach((r, i) => {
+    const row = top + i + 2; const get = (k) => (at[k] === undefined ? '' : String(r[at[k]] ?? '').trim()); const no = (why) => bad.push({ row, why });
+    if (!get('number') && (!get('buyer') || /total/i.test(r.join(' ')))) { if (get('buyer') && !/total/i.test(r.join(' '))) no('no invoice number'); return undefined; }
+    if (r.length > width) return no('too many columns. Put amounts with commas in quotes');
+    const money = at.pending !== undefined ? get('pending') : get('amount');
+    if (/^\(.*\)$|^-|\bcr\.?$/i.test(money)) { credits++; return undefined; }
+    const accepted = get('accepted') ? day(get('accepted')) : null, date = get('date') ? day(get('date')) : null, amount = paise(money);
     if (!get('number')) return no('no invoice number'); if (!get('buyer')) return no('no buyer');
     if ((get('accepted') && !accepted) || (get('date') && !date) || (!accepted && !date)) return no('date not understood');
-    if (!amount) return no('amount not understood');
+    if (amount === 0) return undefined; if (!amount) return no('amount not understood');
     const start = accepted ?? date; if (start > today) return no('date is in the future'); if (start < FIRST) return no(`older than ${nice(FIRST)}, before the rate table starts`);
     const t = get('agreed'); const x = /^(?:net\s*)?(\d{1,3})\s*(?:days?)?$/i.exec(t); if (t && !x) return no('agreed days not understood');
-    const paid = get('paid') ? (/^[0.]+$/.test(get('paid')) ? 0 : paise(get('paid'))) : 0; if (paid === null) return no('paid amount not understood');
+    const dueOn = get('dueOn') ? day(get('dueOn')) : null; if (get('dueOn') && !dueOn) return no('due date not understood');
+    // Tally writes the bill date itself as the due date when no credit period was entered.
+    const gap = dueOn && date ? daysBetween(date, dueOn) : 0; const agreed = x ? Number(x[1]) : gap > 0 ? gap : null;
+    const paid = at.pending === undefined && get('paid') ? (/^[0.]+$/.test(get('paid')) ? 0 : paise(get('paid'))) : 0; if (paid === null) return no('paid amount not understood');
     const paidOn = get('paidOn') ? day(get('paidOn')) : null; if (paid && (!paidOn || paidOn > today)) return no('payment needs its date'); if (paid > amount) return no('paid more than the bill');
-    items.push({ number: get('number'), buyer: get('buyer'), start, guessed: !accepted, amount, agreed: x ? Number(x[1]) : null, payments: paid ? [{ date: paidOn, amount: paid }] : [], row: i + 2 });
+    items.push({ number: get('number'), buyer: get('buyer'), start, guessed: !accepted, amount, agreed, termsFrom: x ? 'typed' : gap > 0 ? 'due date' : '', pendingOnly: at.pending !== undefined, payments: paid ? [{ date: paidOn, amount: paid }] : [], phone: get('phone').replace(/[^\d+]/g, ''), row });
+    return undefined;
   });
   // The same invoice on several lines is one bill with several payments, but only if the rest of the line agrees.
   const merged = [];
-  for (const b of items) { const same = merged.find((m) => m.number.toUpperCase() === b.number.toUpperCase() && key(m.buyer) === key(b.buyer));
+  for (const b of items) { const same = merged.find((m) => idOf(m) === idOf(b));
     if (!same) merged.push(b); else if (same.amount === b.amount && same.start === b.start && same.agreed === b.agreed && b.payments.length && same.payments.length && same.payments.concat(b.payments).reduce((s, p) => s + p.amount, 0) <= b.amount) same.payments.push(...b.payments); else bad.push({ row: b.row, why: `invoice ${b.number} is already on line ${same.row}` }); }
-  return { items: merged, bad, error: '', has: at };
+  return { items: merged, bad, credits, error: '', has: at };
+}
+
+const idOf = (b) => `${key(b.buyer)}|${b.number.trim().toUpperCase()}`;
+const paidSoFar = (b) => b.payments.reduce((s, p) => s + p.amount, 0);
+const openOf = (b) => b.amount - paidSoFar(b);
+
+/**
+ * Adds a new list to the saved one. A smaller pending amount means that a payment came in since the last list.
+ * full: the new list holds every unpaid bill, so a saved bill that is gone from it has been paid.
+ * The real payment day isn't in the list, so it is marked as assumed until the person corrects it.
+ */
+function mergeBills(saved, fresh, { full = false, today }) {
+  const bills = saved.map((b) => ({ ...b, payments: [...b.payments] })); const by = new Map(bills.map((b) => [idOf(b), b])); const out = { added: 0, paid: 0, changed: 0 }; const seen = new Set();
+  for (const f of fresh) { const id = idOf(f); seen.add(id); const old = by.get(id);
+    if (!old) { bills.push({ ...f }); out.added++; continue; }
+    if (f.phone && !old.phone) old.phone = f.phone;
+    if (f.pendingOnly) { const less = openOf(old) - f.amount; if (less > 0) { old.payments.push({ date: today, amount: less, assumed: true }); out.paid++; } else if (less < 0) { old.amount += -less; out.changed++; } }
+    else if (old.amount !== f.amount || old.start !== f.start || old.agreed !== f.agreed || paidSoFar(old) !== paidSoFar(f)) { Object.assign(old, f); out.changed++; } }
+  if (full) for (const b of bills) if (!seen.has(idOf(b)) && openOf(b) > 0) { b.payments.push({ date: today, amount: openOf(b), assumed: true }); out.paid++; }
+  return { bills, ...out };
 }
 const key = (n) => n.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(m\/s|pvt|private|ltd|limited|llp)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -248,78 +308,268 @@ function covered(bill, profile) {
   return '';
 }
 
-function look(bills, today, profile) {
+/** promises: [{ buyer, date, made }], where date is the day the buyer said they would pay. */
+function look(bills, today, profile, promises = []) {
   const rows = bills.map((b) => { const due = lastDay(b.start, b.agreed); const i = interest({ amount: b.amount, due, until: today, payments: b.payments }); const doubt = covered(b, profile);
-    return { ...b, due, late: Math.max(0, daysBetween(due, today)), left: i.left, interest: i.interest, steps: i.steps, doubt, capped: (b.agreed ?? 0) > 45, old: addMonths(due, 36) <= today }; });
+    return { ...b, due, late: Math.max(0, daysBetween(due, today)), left: i.left, interest: i.interest, steps: i.steps, months: i.months, doubt, assumed: b.payments.some((p) => p.assumed), capped: (b.agreed ?? 0) > 45, old: addMonths(due, 36) <= today }; });
   const buyers = new Map();
   for (const r of rows) { const k = key(r.buyer); const g = buyers.get(k) ?? { buyer: r.buyer, bills: [] }; g.bills.push(r); buyers.set(k, g); }
   const list = [...buyers.values()].map((g) => { const late = g.bills.filter((r) => r.late && r.left).sort((a, b) => b.late - a.late); const all = g.bills.filter((r) => r.late && (r.left || r.interest));
-    const worst = late[0]?.late ?? 0;
-    return { ...g, late, claim: all, left: late.reduce((s, r) => s + r.left, 0), interest: all.filter((r) => !r.doubt).reduce((s, r) => s + r.interest, 0), worst, step: worst > 45 ? 'claim' : worst > 15 ? 'firm' : worst > 0 ? 'polite' : g.bills.some((r) => r.left) ? 'wait' : 'done' }; });
-  const order = { claim: 0, firm: 1, polite: 2, wait: 3, done: 4 };
+    const worst = late[0]?.late ?? 0; const said = promises.filter((p) => key(p.buyer) === key(g.buyer)).sort((a, b) => a.made.localeCompare(b.made)); const last = said.at(-1) ?? null;
+    // A promise is broken if money was still late the day after it. One that lies ahead gives the buyer until then.
+    const broken = late.length ? said.filter((p) => p.date < today && late.some((r) => r.due < p.date)).length : 0; const held = last && last.date >= today && late.length ? last.date : null;
+    return { ...g, late, promise: last, broken, held, phone: g.bills.find((r) => r.phone)?.phone ?? '', claim: all, left: late.reduce((s, r) => s + r.left, 0), interest: all.filter((r) => !r.doubt).reduce((s, r) => s + r.interest, 0), worst, step: held ? 'held' : worst > 45 ? 'claim' : worst > 15 || broken ? 'firm' : worst > 0 ? 'polite' : g.bills.some((r) => r.left) ? 'wait' : 'done' }; });
+  const order = { claim: 0, firm: 1, polite: 2, held: 3, wait: 4, done: 5 };
   return { rows, buyers: list.sort((a, b) => order[a.step] - order[b.step] || b.left - a.left || a.buyer.localeCompare(b.buyer)) };
 }
 
-const STEPS = {
-  claim: { tag: 'Over 45 days late', tone: 'fail', next: 'Send the written demand. If they still don\'t pay, take the claim sheet to the government\'s MSME dispute portal.' },
-  firm: { tag: 'Firm reminder', tone: 'unknown', next: 'Ask for a payment date in writing, and mention the interest.' },
-  polite: { tag: 'Polite reminder', tone: 'unknown', next: 'Send a short reminder. It may only be an oversight.' },
-  wait: { tag: 'Not due yet', tone: 'pass', next: '' }, done: { tag: 'Paid', tone: 'pass', next: '' },
-};
 const billLine = (r) => `Invoice ${r.number}: ${rupees(r.left)}, due on ${nice(r.due)}, ${r.late} day${r.late === 1 ? '' : 's'} late`;
-function letter(g, today, me = '[your firm]') {
-  if (!g.late.length) return ''; const many = g.late.length > 1; const sure = g.interest > 0; const list = g.late.map(billLine).join('\n');
-  if (g.step === 'polite') return `Hello,\n\nA short reminder that ${many ? 'these bills are' : 'this bill is'} now past the due date:\n\n${list}\n\nCould you tell us when the payment will reach us? If you have already paid, please share the reference.\n\nThank you,\n${me}`;
-  if (g.step === 'firm') return `Hello,\n\nWe have not received payment for ${many ? 'these bills' : 'this bill'}:\n\n${list}\n\nTotal: ${rupees(g.left)}. Please reply with the date on which you will pay.${sure ? ' We are a registered small enterprise, so late payment carries interest under the MSMED Act, 2006.' : ''}\n\nThank you,\n${me}`;
-  return `To: ${g.buyer}\nDate: ${nice(today)}\n\nSubject: Demand for overdue payment of ${rupees(g.left)}\n\nWe supplied you under the bills below, and they remain unpaid:\n\n${list}\n\n${sure ? `As a registered micro or small enterprise, we are entitled to interest under section 16 of the MSMED Act, 2006, compounded monthly at three times the Bank Rate of the Reserve Bank. Up to today this comes to ${rupees(g.interest)}, and it grows each day.\n\nPlease pay ${rupees(g.left + g.interest)} within 15 days of this letter. If not, we may refer the matter to the Micro and Small Enterprises Facilitation Council under section 18 of the Act.` : 'Please pay the full amount within 15 days of this letter, or tell us in writing if you dispute any part of it.'}\n\n${me}`;
+const billLineHi = (r) => `बिल ${r.number}: ${rupees(r.left)}, भुगतान की तारीख ${nice(r.due)}, ${r.late} दिन की देरी`;
+function letter(g, today, me = '[your firm]', lang = 'en') {
+  if (!g.late.length) return ''; const sure = g.interest > 0; const total = rupees(g.left); if (lang === 'hi') return letterHi(g, today, me, sure, total);
+  const many = g.late.length > 1; const list = g.late.map(billLine).join('\n'); const said = g.broken && g.promise ? `You told us that you would pay by ${nice(g.promise.date)}, and the payment has not reached us.\n\n` : '';
+  if (g.step === 'polite' || g.step === 'held') return `Hello,\n\nA short reminder that ${many ? 'these bills are' : 'this bill is'} now past the due date:\n\n${list}\n\nCould you tell us when the payment will reach us? If you have already paid, please share the reference.\n\nThank you,\n${me}`;
+  if (g.step === 'firm') return `Hello,\n\nWe have not received payment for ${many ? 'these bills' : 'this bill'}:\n\n${list}\n\n${said}Total: ${total}. Please reply with the date on which you will pay.${sure ? ' We are a registered micro or small enterprise, so late payment carries interest under the MSMED Act, 2006.' : ''}\n\nThank you,\n${me}`;
+  return `To: ${g.buyer}\nDate: ${nice(today)}\n\nSubject: Demand for overdue payment of ${total}\n\nWe supplied you under the bills below, and they remain unpaid:\n\n${list}\n\n${said}${sure ? `As a registered micro or small enterprise, we are entitled to interest under section 16 of the MSMED Act, 2006, compounded monthly at three times the Bank Rate of the Reserve Bank. Up to today this comes to ${rupees(g.interest)}, and it grows each day.\n\nPlease pay ${rupees(g.left + g.interest)} within 15 days of this letter. If not, we may refer the matter to the Micro and Small Enterprises Facilitation Council under section 18 of the Act.` : 'Please pay the full amount within 15 days of this letter, or tell us in writing if you dispute any part of it.'}\n\n${me}`;
+}
+function letterHi(g, today, me, sure, total) {
+  const list = g.late.map(billLineHi).join('\n'); const said = g.broken && g.promise ? `आपने ${nice(g.promise.date)} तक भुगतान करने की बात कही थी, पर भुगतान हमें अभी तक नहीं मिला है।\n\n` : '';
+  if (g.step === 'polite' || g.step === 'held') return `नमस्ते,\n\nयाद दिलाना था कि नीचे दिए बिल के भुगतान की तारीख निकल चुकी है:\n\n${list}\n\nकृपया बताएं कि भुगतान कब तक मिलेगा। अगर आप भुगतान कर चुके हैं, तो उसका रेफरेंस नंबर भेज दें।\n\nधन्यवाद,\n${me}`;
+  if (g.step === 'firm') return `नमस्ते,\n\nहमें नीचे दिए बिल का भुगतान अभी तक नहीं मिला है:\n\n${list}\n\n${said}कुल बकाया: ${total}। कृपया लिखकर बताएं कि आप किस तारीख को भुगतान करेंगे।${sure ? ' हम एक पंजीकृत सूक्ष्म या लघु उद्यम हैं, इसलिए देरी पर MSMED अधिनियम, 2006 के तहत ब्याज लगता है।' : ''}\n\nधन्यवाद,\n${me}`;
+  return `सेवा में: ${g.buyer}\nतारीख: ${nice(today)}\n\nविषय: ${total} के बकाया भुगतान की मांग\n\nहमने नीचे दिए बिल के तहत आपको माल या सेवा दी थी, और इनका भुगतान अभी बाकी है:\n\n${list}\n\n${said}${sure ? `एक पंजीकृत सूक्ष्म या लघु उद्यम के रूप में हम MSMED अधिनियम, 2006 की धारा 16 के तहत ब्याज के हकदार हैं। यह ब्याज रिज़र्व बैंक की बैंक दर के तीन गुना पर, हर महीने चक्रवृद्धि होकर लगता है। आज तक यह ${rupees(g.interest)} है और हर दिन बढ़ रहा है।\n\nकृपया इस पत्र के 15 दिन के भीतर ${rupees(g.left + g.interest)} का भुगतान करें। ऐसा न होने पर हम अधिनियम की धारा 18 के तहत मामला सूक्ष्म और लघु उद्यम सुविधा परिषद के पास ले जा सकते हैं।` : 'कृपया इस पत्र के 15 दिन के भीतर पूरा भुगतान करें, या किसी हिस्से पर आपत्ति हो तो लिखकर बताएं।'}\n\n${me}`;
 }
 function claimSheet(g, today, me = '[your firm]') {
   const rows = g.claim.filter((r) => !r.doubt); if (!rows.length) return ''; const cut = (n) => (n / 100).toFixed(2);
   const out = [['Supplier', me], ['Buyer', g.buyer], ['Worked out up to', nice(today)], [], ['Invoice', 'Delivered or accepted', 'Agreed days', 'Last day to pay', 'Days late', 'Bill (Rs)', 'Paid (Rs)', 'Still open (Rs)', 'Interest (Rs)', 'Yearly rate used'],
-    ...rows.map((r) => [r.number, `${nice(r.start)}${r.guessed ? ' (invoice date, check)' : ''}`, r.agreed ?? 'none in writing', nice(r.due), r.late, cut(r.amount), cut(r.payments.reduce((s, p) => s + p.amount, 0)), cut(r.left), cut(r.interest), r.steps.map((s) => `${s.rate}% from ${nice(s.from)}`).join('; ')]),
+    ...rows.map((r) => [r.number, `${nice(r.start)}${r.guessed ? ' (invoice date, check)' : ''}`, r.agreed ?? 'none in writing', nice(r.due), r.late, cut(r.amount), `${cut(paidSoFar(r))}${r.assumed ? ' (payment day assumed, check)' : ''}`, cut(r.left), cut(r.interest), r.steps.map((s) => `${s.rate}% from ${nice(s.from)}`).join('; ')]),
     ['Total', '', '', '', '', '', '', cut(rows.reduce((s, r) => s + r.left, 0)), cut(rows.reduce((s, r) => s + r.interest, 0)), '']];
   // A cell that starts like a formula is made plain text, so a buyer's name can't run anything in a spreadsheet.
   const cell = (v) => { let s = String(v); if (/^[=+\-@\t]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return out.map((r) => r.map(cell).join(',')).join('\n');
 }
 
+// Turns the files people already have into plain rows: Excel (.xlsx), Tally XML, CSV and text. Nothing is uploaded.
+
+
+const LIMIT = 30 * 1024 * 1024; // a sheet larger than this once unpacked is refused, so a bad file can't freeze the page
+const text = (b) => new TextDecoder().decode(b);
+const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => char(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => char(+n)).replace(/&amp;/g, '&');
+const char = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+
+async function unpack(bytes) {
+  let size = 0; const parts = []; const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > LIMIT) { await reader.cancel(); throw new Error('This file is too large to read here. Export a shorter period.'); } parts.push(value); }
+  const out = new Uint8Array(size); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out;
+}
+
+/** The files inside a zip, found through the list at its end. */
+function zipList(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); let end = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
+  if (end < 0) throw new Error('This Excel file is damaged or locked with a password. Save it again without one.');
+  const files = new Map(); let at = v.getUint32(end + 16, true);
+  for (let n = v.getUint16(end + 10, true); n > 0 && v.getUint32(at, true) === 0x02014b50; n--) {
+    const nameLength = v.getUint16(at + 28, true); const start = v.getUint32(at + 42, true);
+    files.set(text(bytes.subarray(at + 46, at + 46 + nameLength)), { method: v.getUint16(at + 10, true), size: v.getUint32(at + 20, true), start });
+    at += 46 + nameLength + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  return { files, async read(name) { const f = files.get(name); if (!f) return ''; const from = f.start + 30 + v.getUint16(f.start + 26, true) + v.getUint16(f.start + 28, true); const raw = bytes.subarray(from, from + f.size); return text(f.method === 0 ? raw : await unpack(raw)); } };
+}
+
+const column = (ref) => { let n = 0; for (const c of /^[A-Z]+/.exec(ref)?.[0] ?? '') n = n * 26 + c.charCodeAt(0) - 64; return n - 1; };
+const inner = (xml) => plain([...xml.matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g)].map((m) => m[1]).join(''));
+
+/** Every sheet that has rows, in the order of the workbook's file names. */
+async function readXlsx(bytes) {
+  const zip = zipList(bytes); const names = [...zip.files.keys()].filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  if (!names.length) throw new Error('No sheet was found in this file. Is it an Excel .xlsx file?');
+  const shared = [...(await zip.read('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map((m) => inner(m[1])); const sheets = [];
+  for (const name of names) {
+    const rows = [];
+    for (const r of (await zip.read(name)).matchAll(/<(?:\w+:)?row\b([^>]*[^/])?>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
+      const place = Number(/\br="(\d+)"/.exec(r[1] ?? '')?.[1]) - 1; while (rows.length < place && rows.length < 50000) rows.push([]); // keeps the file's own row numbers
+      const row = []; let next = 0;
+      for (const c of r[2].matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+        const ref = /\br="([A-Z]+)\d+"/.exec(c[1])?.[1]; const at = ref ? column(ref) : next; next = at + 1; if (at > 200) continue;
+        const type = /\bt="(\w+)"/.exec(c[1])?.[1]; const v = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/.exec(c[2] ?? '')?.[1];
+        row[at] = (type === 's' ? shared[Number(v)] ?? '' : type === 'inlineStr' ? inner(c[2] ?? '') : plain(v ?? '')).trim();
+      }
+      const full = Array.from(row, (x) => x ?? ''); while (full.length && !full.at(-1)) full.pop(); rows.push(full);
+    }
+    if (rows.some((x) => x.length)) sheets.push(rows);
+  }
+  return sheets;
+}
+
+/** Tally's XML export of Bills Receivable. In it, money owed to you is negative and an advance is positive. */
+function readTallyXml(xml) {
+  const rows = [['Date', 'Ref. No.', "Party's Name", 'Pending Amount', 'Due on']];
+  for (const m of xml.matchAll(/<BILLFIXED>([\s\S]*?)<\/BILLFIXED>([\s\S]*?)(?=<BILLFIXED>|<\/ENVELOPE>|$)/gi)) {
+    const get = (tag, from) => plain(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i').exec(from)?.[1] ?? '').trim();
+    const amount = get('BILLCL', m[2]).replace(/,/g, ''); rows.push([get('BILLDATE', m[1]), get('BILLREF', m[1]), get('BILLPARTY', m[1]), amount.startsWith('-') ? amount.slice(1) : `-${amount}`, get('BILLDUE', m[2])]);
+  }
+  if (rows.length === 1) throw new Error('No bills were found in this XML. In Tally, open Bills Receivable and export that report.');
+  return [rows];
+}
+
+function decode(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes); if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+  if (bytes.length > 3 && bytes[1] === 0 && bytes[3] === 0) return new TextDecoder('utf-16le').decode(bytes); // Tally's own XML often has no mark
+  return text(bytes);
+}
+
+/** Returns a list of sheets, each a list of rows. */
+async function readFile(name, bytes) {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return readXlsx(bytes);
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error('This is an old .xls file or one with a password. Open it in Excel and save it as .xlsx.');
+  if (bytes[0] === 0x25 && bytes[1] === 0x50) throw new Error('A PDF can\'t be read here. Export the same report as Excel.');
+  const s = decode(bytes); if (/<BILLFIXED>/i.test(s)) return readTallyXml(s); if (/^\s*<(\?xml|ENVELOPE|html)/i.test(s)) throw new Error('This file is not a Bills Receivable export. Export that report as Excel or XML.');
+  const { rows, unclosed } = splitRows(s); if (unclosed) throw new Error('A quote mark is opened and never closed, so the rows can\'t be told apart.'); return [rows];
+}
+
+// The page's words in English and Hindi. {x} is filled in by the page.
+const WORDS = {
+  title: ['Who owes you money, and what should you send today?', 'किससे पैसे लेने हैं, और आज क्या भेजना है?'],
+  intro: ['For small Indian makers and service firms. Works out the last legal day to pay, the interest on each late bill, and the next letter.', 'छोटे भारतीय निर्माताओं और सेवा देने वालों के लिए। भुगतान की आखिरी कानूनी तारीख, देरी का ब्याज और अगला पत्र, सब यहां मिलेगा।'],
+  early: ['<strong>Early version.</strong> Not checked by a lawyer or an accountant. Show the figures to one of them before you send a demand or file a claim.', '<strong>शुरुआती संस्करण।</strong> इसे किसी वकील या अकाउंटेंट ने नहीं जांचा है। मांग पत्र भेजने या दावा करने से पहले उन्हें आंकड़े दिखा लें।'],
+  chase: ['Buyers to chase', 'जिनसे भुगतान लेना है'], example: ['This is an example with a made-up firm.', 'यह एक काल्पनिक फर्म का उदाहरण है।'], start: ['Start with your own', 'अपने बिल से शुरू करें'],
+  late: ['late', 'बकाया'], lawful: ['interest the law allows', 'कानून के हिसाब से ब्याज'], every: ['Every bill', 'सभी बिल'], bill: ['Bill', 'बिल'], lastDay: ['Last day to pay', 'भुगतान की आखिरी तारीख'], open: ['Still open', 'बाकी रकम'], soFar: ['Interest so far', 'अब तक का ब्याज'],
+  add: ['Add your bills', 'अपने बिल जोड़ें'], addHelp: ['In Tally, open Bills Receivable, export it as Excel, and pick that file here. CSV files work too.', 'Tally में Bills Receivable खोलें, उसे Excel में एक्सपोर्ट करें, और वही फाइल यहां चुनें। CSV फाइल भी चलेगी।'], pick: ['Choose a file', 'फाइल चुनें'],
+  full: ['This list has every unpaid bill. Mark saved bills that are missing from it as paid.', 'इस सूची में सभी बकाया बिल हैं। जो पुराने बिल इसमें नहीं हैं, उन्हें चुकाया हुआ मानें।'], paste: ['Or paste rows', 'या पंक्तियां पेस्ट करें'], addRows: ['Add these bills', 'ये बिल जोड़ें'],
+  pasteHelp: ['The first line names the columns: Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone. Dates are day/month/year.', 'पहली पंक्ति में कॉलम के नाम रखें: Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone। तारीख दिन/महीना/साल में लिखें।'],
+  firm: ['Your firm', 'आपकी फर्म'], name: ['Name on letters', 'पत्र पर नाम'], udyam: ['Udyam registration date', 'उद्यम पंजीकरण की तारीख'], does: ['What you do', 'आपका काम'], maker: ['Make goods', 'सामान बनाना'], service: ['Provide services', 'सेवा देना'], trader: ['Buy and resell', 'खरीदकर बेचना'], size: ['Size on your Udyam certificate', 'उद्यम प्रमाणपत्र पर आकार'], micro: ['Micro', 'सूक्ष्म'], small: ['Small', 'लघु'], medium: ['Medium', 'मध्यम'],
+  how: ['How the interest is worked out', 'ब्याज कैसे निकाला गया'], safe: ['Your data', 'आपका डेटा'], safeText: ['Bills are saved only in this browser on this device. Clearing the browser erases them, so keep a backup file. Anyone who can open this browser can see them.', 'बिल सिर्फ इसी डिवाइस के इसी ब्राउज़र में सेव रहते हैं। ब्राउज़र साफ करने पर ये मिट जाएंगे, इसलिए बैकअप फाइल रखें। जो भी यह ब्राउज़र खोल सकता है, वह इन्हें देख सकता है।'], backup: ['Save a backup', 'बैकअप सेव करें'], restore: ['Open a backup', 'बैकअप खोलें'], erase: ['Erase everything', 'सब मिटाएं'], sure: ['Press again to erase', 'मिटाने के लिए फिर दबाएं'],
+  howText: ['Three times the RBI Bank Rate, compounded each month, as section 16 of the MSMED Act says. Today that is {x} a year. When the Bank Rate changed during a delay, each day uses the rate of that day. A council or court may do it another way. Payments are taken off the bill first, which gives the lower figure. The rates were last checked on 24 December 2026.', 'MSMED अधिनियम की धारा 16 के अनुसार, RBI की बैंक दर का तीन गुना, हर महीने चक्रवृद्धि। आज यह {x} सालाना है। देरी के बीच बैंक दर बदली हो, तो हर दिन पर उसी दिन की दर लगती है। परिषद या अदालत इसे दूसरे तरीके से भी निकाल सकती है। भुगतान पहले बिल से घटाया जाता है, जिससे कम ब्याज बनता है। दरें आखिरी बार 24 दिसंबर 2026 को जांची गईं।'],
+  s_claim: ['Over 45 days late', '45 दिन से ज़्यादा देरी'], s_firm: ['Firm reminder', 'सख्त याद दिलाएं'], s_polite: ['Polite reminder', 'विनम्र याद दिलाएं'], s_held: ['Promised', 'वादा किया है'], s_paid: ['Paid late', 'देर से चुकाया'],
+  n_claim: ["Send the written demand. If they still don't pay, take the claim sheet to the government's MSME dispute portal.", 'लिखित मांग पत्र भेजें। फिर भी भुगतान न हो, तो दावा शीट लेकर सरकार के MSME विवाद पोर्टल पर जाएं।'], n_firm: ['Ask for a payment date in writing, and mention the interest.', 'भुगतान की तारीख लिखित में मांगें, और ब्याज की बात बताएं।'], n_polite: ['Send a short reminder. It may only be an oversight.', 'एक छोटा सा संदेश भेजें। हो सकता है वे भूल गए हों।'], n_held: ['They said they would pay by {x}. Wait until then.', 'उन्होंने {x} तक भुगतान करने को कहा है। तब तक रुकें।'],
+  lateOn: ['{a} is late on {n}, the oldest by {d} days.', '{a} बकाया है, {n} पर। सबसे पुराना {d} दिन लेट है।'], bills1: ['1 bill', '1 बिल'], billsN: ['{x} bills', '{x} बिल'], int: ['Interest so far is {x}.', 'अब तक का ब्याज {x} है।'], paidLate: ['The late bill is paid. The law still allows {x} in interest for the delay.', 'लेट बिल चुका दिया गया है। देरी के लिए कानून अब भी {x} ब्याज देता है।'], broke: ['Promises not kept: {x}.', 'पूरे न हुए वादे: {x}।'],
+  write: ['Write the message', 'संदेश लिखें'], demand: ['Write the demand', 'मांग पत्र लिखें'], sheet: ['Claim sheet', 'दावा शीट'], working: ['Print the working', 'हिसाब प्रिंट करें'], promised: ['They gave a date', 'उन्होंने तारीख दी'], payment: ['Payment received', 'भुगतान मिला'],
+  guessed: ['Some dates are invoice dates. Check the delivery date before you rely on the days.', 'कुछ तारीखें बिल की हैं। दिनों पर भरोसा करने से पहले डिलीवरी की तारीख जांच लें।'], assumed: ['A payment was spotted from your new list, so its day is assumed. Correct it under Every bill.', 'नई सूची से पता चला कि भुगतान आया है, इसलिए उसकी तारीख अंदाज़े से है। इसे सभी बिल में ठीक करें।'], terms: ['The credit days come from the due date in your file. They count only if they were agreed in writing.', 'उधार के दिन आपकी फाइल की ड्यू डेट से लिए गए हैं। ये तभी गिने जाएंगे जब लिखित में तय हुए हों।'], old: ['A bill is over three years past due. Ask a lawyer about time limits first.', 'एक बिल तीन साल से ज़्यादा पुराना है। पहले वकील से समय सीमा के बारे में पूछें।'],
+  none: ['Add your bills to see who is late.', 'कौन लेट है, यह देखने के लिए अपने बिल जोड़ें।'], fine: ['No buyer is late today.', 'आज कोई भुगतान लेट नहीं है।'], nothing: ['Nothing here yet.', 'यहां अभी कुछ नहीं है।'], paid: ['Paid', 'चुकाया'], noInt: ['None', 'नहीं'], notCounted: ['Not counted', 'गिना नहीं गया'], cap: ['{x} days agreed, the law stops at 45', '{x} दिन तय हुए, कानून में सीमा 45 दिन है'], edit: ['Change', 'बदलें'],
+  d_medium: ["Medium firms can't claim under this law.", 'मध्यम उद्यम इस कानून में दावा नहीं कर सकते।'], d_trader: ['Traders are usually refused under this law.', 'व्यापारियों का दावा इस कानून में आमतौर पर नहीं माना जाता।'], d_udyam: ['Add your Udyam date to know whether this bill is covered.', 'यह बिल कानून में आता है या नहीं, जानने के लिए उद्यम की तारीख भरें।'], d_before: ['Supplied before your Udyam date, so it may be refused.', 'यह सप्लाई उद्यम पंजीकरण से पहले की है, इसलिए दावा खारिज हो सकता है।'],
+  copy: ['Copy', 'कॉपी करें'], copied: ['Copied', 'कॉपी हो गया'], whatsapp: ['Open in WhatsApp', 'WhatsApp में खोलें'], close: ['Close', 'बंद करें'], save: ['Save', 'सेव करें'], phone: ['WhatsApp number', 'WhatsApp नंबर'], when: ['Day they will pay', 'भुगतान का दिन'], which: ['Bill', 'बिल'], howMuch: ['Amount', 'रकम'], day: ['Day it arrived', 'किस दिन मिला'], delivered: ['Delivered or accepted on', 'डिलीवरी या स्वीकार की तारीख'], agreed: ['Days agreed in writing', 'लिखित में तय दिन'], payDay: ['Day of the last payment', 'आखिरी भुगतान का दिन'],
+  report: ['{a} added, {p} paid or part paid, {c} changed.', '{a} जोड़े, {p} में भुगतान मिला, {c} बदले।'], leftOut: ['{n} left out: {x}', '{n} छोड़े गए: {x}'], row: ['line', 'पंक्ति'], credits: ['{x} advances or credits were not counted.', '{x} एडवांस या क्रेडिट नहीं गिने गए।'], notSaved: ["This browser doesn't allow saving, so save a backup before you close the page.", 'यह ब्राउज़र सेव नहीं करने दे रहा, इसलिए पेज बंद करने से पहले बैकअप लें।'], badBackup: ['This is not a Dues desk backup.', 'यह Dues desk का बैकअप नहीं है।'], restored: ['Backup opened.', 'बैकअप खुल गया।'], check: ['Check the day and the amount.', 'तारीख और रकम जांचें।'], reset: ['Everything is erased.', 'सब मिटा दिया गया।'],
+};
+const say = (lang, k, fill = {}) => { const w = WORDS[k]; if (!w) throw new Error(`No words for ${k}`); return w[lang === 'hi' ? 1 : 0].replace(/\{(\w+)\}/g, (_, n) => fill[n] ?? ''); };
+
+
+
 
 
 const $ = (s, root = document) => root.querySelector(s);
+const KEY = 'dues-desk-v2';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-let example = true, shown = { buyers: [] };
-const today = () => (example ? EXAMPLE.today : now());
-const me = () => $('#me').value.trim() || '[your firm]';
-const NAME = { polite: 'Write the reminder', firm: 'Write the reminder', claim: 'Write the demand' };
+const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [], phones: {} };
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
+let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false;
+let state = load();
 
-function draw() {
-  const t = today(); const bills = readBills($('#t-bills').value, t); const out = look(bills.items, t, { udyam: $('#udyam').value || null, kind: $('#kind').value, size: $('#size').value }); shown = out;
-  $('#date').textContent = nice(t); $('#example').hidden = !example; $('#rate').textContent = `${rateOn(t) * 3}%`;
-  const chase = out.buyers.filter((b) => ['claim', 'firm', 'polite'].includes(b.step) || (b.step !== 'done' && b.interest) || (b.step === 'done' && b.interest));
-  $('#count').innerHTML = [[rupees(out.buyers.reduce((s, b) => s + b.left, 0)), 'late'], [rupees(out.buyers.reduce((s, b) => s + b.interest, 0)), 'interest the law allows']].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
-  $('#jobs').innerHTML = chase.map((b) => { const i = out.buyers.indexOf(b); const s = STEPS[b.step]; const doubts = [...new Set(b.claim.map((r) => r.doubt).filter(Boolean))]; const guessed = b.claim.some((r) => r.guessed), old = b.claim.some((r) => r.old), paidLate = !b.late.length;
-    return `<li class="job"><h3>${esc(b.buyer)}<span class="tag ${paidLate ? 'unknown' : s.tone}">${paidLate ? 'Paid late' : s.tag}</span></h3>
-      <p>${paidLate ? `The late bill is paid. The law still allows ${rupees(b.interest)} in interest for the delay.` : `<strong>${rupees(b.left)}</strong> is late on ${b.late.length} bill${b.late.length === 1 ? '' : 's'}, the oldest by ${b.worst} days.${b.interest ? ` Interest so far is ${rupees(b.interest)}.` : ''} ${s.next}`}</p>
-      ${doubts.map((d) => `<p class="who">${esc(d)}</p>`).join('')}${guessed ? '<p class="who">Some dates are invoice dates. Check the delivery date before you rely on the days.</p>' : ''}${old ? '<p class="who">A bill is over three years past due. Ask a lawyer about time limits first.</p>' : ''}
-      <div class="row">${paidLate ? '' : `<button class="main" data-letter="${i}">${NAME[b.step]}</button>`}${b.interest && (b.step === 'claim' || paidLate) ? `<button data-sheet="${i}">Claim sheet</button>` : ''}</div></li>`; }).join('')
-    || `<li class="job"><p>${bills.items.length ? 'No buyer is late today.' : 'Paste your bills to see who is late.'}</p></li>`;
-  $('#rows').innerHTML = [...out.rows].sort((a, b) => a.due.localeCompare(b.due)).map((r) => `<tr><td>${esc(r.number)}<br><span style="color:var(--soft)">${esc(r.buyer)}</span></td><td>${nice(r.due)}${r.capped ? `<br><span style="color:var(--soft)">${r.agreed} days agreed, the law stops at 45</span>` : ''}</td><td style="white-space:nowrap">${r.left ? rupees(r.left) : 'Paid'}</td><td style="white-space:nowrap">${r.doubt ? 'Not counted' : r.interest ? rupees(r.interest) : 'None'}</td></tr>`).join('') || '<tr><td colspan="4">Nothing here yet.</td></tr>';
-  $('#r-bills').innerHTML = bills.error ? (bills.error === 'Nothing to read yet.' ? '' : `<p class="banner fail" style="margin-top:12px">${esc(bills.error)}</p>`) : `<p class="note">${bills.items.length} bills read.</p>${bills.bad.length ? `<p class="banner unknown" style="margin-top:12px">${bills.bad.length} left out: ${bills.bad.slice(0, 5).map((b) => `line ${b.row}, ${esc(b.why)}`).join('; ')}${bills.bad.length > 5 ? '; and more' : ''}.</p>` : ''}`;
+/** Accepts only data shaped like ours, so a damaged or foreign file can't break the page. */
+function tidy(s) {
+  if (!s || s.v !== 2 || !Array.isArray(s.bills)) return null;
+  const good = s.bills.filter((b) => b && typeof b.number === 'string' && typeof b.buyer === 'string' && isDay(b.start) && b.start >= FIRST && Number.isInteger(b.amount) && b.amount > 0 && (b.agreed === null || Number.isInteger(b.agreed)) && Array.isArray(b.payments) && b.payments.every((p) => isDay(p?.date) && Number.isInteger(p.amount) && p.amount > 0) && openOf(b) >= 0);
+  if (good.length !== s.bills.length) return null; const text = (x) => (typeof x === 'string' ? x : '');
+  return { ...EMPTY, lang: s.lang === 'hi' ? 'hi' : 'en', me: text(s.me), udyam: isDay(s.udyam) ? s.udyam : '', kind: ['maker', 'service', 'trader'].includes(s.kind) ? s.kind : 'maker', size: ['micro', 'small', 'medium'].includes(s.size) ? s.size : 'micro', bills: good.map((b) => ({ ...b, phone: text(b.phone) })), promises: (Array.isArray(s.promises) ? s.promises : []).filter((p) => p && typeof p.buyer === 'string' && isDay(p.date) && isDay(p.made)) };
 }
-function open(title, text) { $('#dlg-h').textContent = title; $('#dlg textarea').value = text; $('#dlg-copy').textContent = 'Copy'; $('#dlg').showModal(); }
-for (const s of ['#t-bills', '#udyam', '#kind', '#size']) $(s).addEventListener('input', draw);
-$('#new').addEventListener('click', () => { example = false; for (const s of ['#t-bills', '#me', '#udyam']) $(s).value = ''; draw(); $('#me').focus(); });
-$('#jobs').addEventListener('click', (e) => {
-  const l = e.target.closest('[data-letter]'), s = e.target.closest('[data-sheet]');
-  if (l) { const b = shown.buyers[l.dataset.letter]; open(`For ${b.buyer}`, letter(b, today(), me())); }
-  if (s) { const b = shown.buyers[s.dataset.sheet]; open('Claim sheet, to paste into a spreadsheet', claimSheet(b, today(), me())); }
+function exampleState(lang) { return { ...EMPTY, ...EXAMPLE, lang, bills: readBills(EXAMPLE.bills, EXAMPLE.today).items, example: true }; }
+function load() { let s = null; try { s = tidy(JSON.parse(localStorage.getItem(KEY))); } catch { /* storage is off or holds something else */ } return s ?? exampleState('en'); }
+function save() { if (state.example) return; try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; } catch { canSave = false; } }
+const today = () => (state.example ? EXAMPLE.today : now());
+const t = (k, fill) => say(state.lang, k, fill);
+const own = () => { if (state.example) state = { ...structuredClone(EMPTY), lang: state.lang }; };
+const me = () => state.me.trim() || '[your firm]';
+const count = (n) => (n === 1 ? t('bills1') : t('billsN', { x: n }));
+const DOUBT = [[/^Medium/, 'd_medium'], [/^Traders/, 'd_trader'], [/^Add your/, 'd_udyam'], [/^Supplied/, 'd_before']];
+const doubt = (d) => t(DOUBT.find(([r]) => r.test(d))[1]);
+
+function words() {
+  document.documentElement.lang = state.lang;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = t(el.dataset.h);
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
+  $('#how').textContent = t('howText', { x: `${rateOn(today()) * 3}%` }); $('#dlg-copy').textContent = t('copy');
+}
+function fields() { for (const k of ['me', 'udyam', 'kind', 'size']) $(`#${k}`).value = state[k]; }
+function job(b) {
+  const i = shown.buyers.indexOf(b); const paidLate = !b.late.length; const doubts = [...new Set(b.claim.map((r) => r.doubt).filter(Boolean))].map(doubt); const on = b.claim;
+  const notes = [...doubts, ...(on.some((r) => r.guessed) ? [t('guessed')] : []), ...(on.some((r) => r.termsFrom === 'due date') ? [t('terms')] : []), ...(on.some((r) => r.assumed) ? [t('assumed')] : []), ...(on.some((r) => r.old) ? [t('old')] : [])];
+  const tone = paidLate ? 'unknown' : { claim: 'fail', firm: 'unknown', polite: 'unknown', held: 'pass' }[b.step];
+  return `<li class="job"><h3>${esc(b.buyer)}<span class="tag ${tone}">${paidLate ? t('s_paid') : t(`s_${b.step}`)}</span></h3>
+    <p>${paidLate ? t('paidLate', { x: rupees(b.interest) }) : `${t('lateOn', { a: `<strong>${rupees(b.left)}</strong>`, n: count(b.late.length), d: b.worst })}${b.interest ? ` ${t('int', { x: rupees(b.interest) })}` : ''} ${t(`n_${b.step}`, { x: b.held ? nice(b.held) : '' })}${b.broken ? ` ${t('broke', { x: b.broken })}` : ''}`}</p>
+    ${notes.map((n) => `<p class="who">${n}</p>`).join('')}
+    <div class="row">${paidLate ? '' : `<button class="main" data-letter="${i}">${t(b.step === 'claim' ? 'demand' : 'write')}</button><button data-promise="${i}">${t('promised')}</button><button data-pay="${i}">${t('payment')}</button>`}${b.interest && (b.step === 'claim' || paidLate) ? `<button data-sheet="${i}">${t('sheet')}</button><button data-print="${i}">${t('working')}</button>` : ''}</div></li>`;
+}
+function draw() {
+  const d = today(); shown = look(state.bills, d, { udyam: state.udyam || null, kind: state.kind, size: state.size }, state.promises);
+  words(); $('#date').textContent = nice(d); $('#example').hidden = !state.example;
+  $('#count').innerHTML = [[rupees(shown.buyers.reduce((s, b) => s + b.left, 0)), t('late')], [rupees(shown.buyers.reduce((s, b) => s + b.interest, 0)), t('lawful')]].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
+  const chase = shown.buyers.filter((b) => b.late.length || b.interest);
+  $('#jobs').innerHTML = chase.map(job).join('') || `<li class="job"><p>${t(state.bills.length ? 'fine' : 'none')}</p></li>`;
+  $('#rows').innerHTML = shown.rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.left ? 0 : 1) - (b.r.left ? 0 : 1) || a.r.due.localeCompare(b.r.due)).map(({ r, i }) => `<div class="bill"><div><p><strong>${esc(r.number)}</strong></p><p class="soft">${esc(r.buyer)}</p></div>
+    <div><p>${r.left ? rupees(r.left) : t('paid')}</p><p class="soft">${t('lastDay')}: ${nice(r.due)}</p><p class="soft">${t('soFar')}: ${r.doubt ? t('notCounted') : r.interest ? rupees(r.interest) : t('noInt')}</p>${r.capped ? `<p class="soft">${t('cap', { x: r.agreed })}</p>` : ''}</div><button data-edit="${i}" aria-label="${t('edit')} ${esc(r.number)}">${t('edit')}</button></div>`).join('') || `<p class="note" style="margin:0">${t('nothing')}</p>`;
+  save(); if (!canSave) $('#r-data').textContent = t('notSaved');
+}
+function tell(el, text, bad) { el.innerHTML = text ? `<p class="banner ${bad ? 'unknown' : 'pass'}" style="margin:12px 0 0">${esc(text)}</p>` : ''; }
+
+function take(read, full) {
+  if (read.error) return tell($('#r-bills'), read.error, true);
+  own(); const m = mergeBills(state.bills, read.items, { full, today: today() }); state.bills = m.bills;
+  const bad = read.bad.length ? ` ${t('leftOut', { n: read.bad.length, x: `${read.bad.slice(0, 4).map((b) => `${t('row')} ${b.row}, ${b.why}`).join('; ')}.` })}` : '';
+  fields(); draw(); tell($('#r-bills'), `${t('report', { a: m.added, p: m.paid, c: m.changed })}${read.credits ? ` ${t('credits', { x: read.credits })}` : ''}${bad}`, read.bad.length); return undefined;
+}
+async function takeFile(file) {
+  try {
+    if (file.size > 20 * 1024 * 1024) throw new Error('This file is over 20 MB. Export a shorter period.');
+    const sheets = await readFile(file.name, new Uint8Array(await file.arrayBuffer())); const read = sheets.map((rows) => readRows(rows, now())); take(read.find((r) => !r.error) ?? read[0] ?? { error: 'The file is empty.' }, $('#full').checked);
+  } catch (e) { tell($('#r-bills'), e.message, true); }
+}
+
+function showLetter(lang) { const b = shown.buyers[current]; $('#dlg textarea').value = letter(b, today(), me(), lang); for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang)); }
+function openText(title, sheet) { $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy'); $('#dlg').showModal(); }
+const field = (label, input) => `<label>${label}${input}</label>`;
+function ask(title, html, done) { $('#ask-h').textContent = title; $('#ask-body').innerHTML = html; $('#ask-r').textContent = ''; onSave = done; $('#ask').showModal(); }
+const got = (k) => $(`#ask [data-k="${k}"]`)?.value.trim() ?? '';
+const saved = (id) => state.bills.find((b) => idOf(b) === id);
+
+const DO = {
+  letter(i) { current = i; showLetter(state.lang); openText(shown.buyers[i].buyer, false); },
+  sheet(i) { $('#dlg textarea').value = claimSheet(shown.buyers[i], today(), me()); openText(t('sheet'), true); },
+  promise(i) { const b = shown.buyers[i]; ask(b.buyer, field(t('when'), `<input type="date" data-k="date" min="${today()}">`) + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(b.phone)}">`), () => { const d = got('date'); if (!isDay(d) || d < today()) return false; state.promises.push({ buyer: b.buyer, date: d, made: today() }); setPhone(b, got('phone')); return true; }); },
+  pay(i) { const b = shown.buyers[i]; const open = b.bills.filter((r) => r.left); ask(b.buyer, field(t('which'), `<select data-k="id">${open.map((r) => `<option value="${esc(idOf(r))}">${esc(r.number)}, ${rupees(r.left)}</option>`).join('')}</select>`) + field(t('howMuch'), '<input data-k="amount" inputmode="decimal">') + field(t('day'), `<input type="date" data-k="date" value="${today()}" max="${today()}">`), () => { const bill = saved(got('id')), a = paise(got('amount')), d = got('date'); if (!a || a > openOf(bill) || !isDay(d) || d > today()) return false; bill.payments.push({ date: d, amount: a }); bill.payments.sort((x, y) => x.date.localeCompare(y.date)); return true; }); },
+  edit(i) { const r = shown.rows[i]; const bill = saved(idOf(r)), last = bill.payments.at(-1); ask(`${r.number}, ${r.buyer}`, field(t('delivered'), `<input type="date" data-k="start" value="${bill.start}" max="${today()}">`) + field(t('agreed'), `<input data-k="agreed" inputmode="numeric" value="${bill.agreed ?? ''}">`) + (last ? field(t('payDay'), `<input type="date" data-k="pay" value="${last.date}" max="${today()}">`) : '') + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(bill.phone)}">`), () => {
+    const s = got('start'), a = got('agreed'), p = got('pay'); if (!isDay(s) || s > today() || s < FIRST || !/^\d{0,3}$/.test(a) || (last && (!isDay(p) || p > today()))) return false;
+    if (s !== bill.start) { bill.start = s; } bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
+    if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(r, got('phone')); return true; }); },
+  print(i) { $('#paper').innerHTML = paper(shown.buyers[i]); window.print(); },
+};
+function setPhone(b, phone) { const p = phone.replace(/[^\d+]/g, ''); for (const x of state.bills) if (shown.buyers.find((g) => g.buyer === b.buyer || g.bills.some((r) => idOf(r) === idOf({ ...b, number: r.number })))?.bills.some((r) => idOf(r) === idOf(x))) x.phone = p; }
+
+function paper(g) {
+  const list = g.claim.filter((r) => !r.doubt); const n = (v) => (v / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<h1>Interest working: ${esc(g.buyer)}</h1><p>Supplier: ${esc(me())}. Worked out up to ${nice(today())}. Amounts in rupees.</p><p>Section 16 of the MSMED Act, 2006: compound interest with monthly rests at three times the Bank Rate notified by the Reserve Bank. Each day uses the rate in force on that day. Payments reduce the bill first.</p>
+  ${list.map((r) => `<h2>Invoice ${esc(r.number)}, bill ${n(r.amount)}</h2><p>${r.guessed ? 'Invoice date (delivery date to be confirmed)' : 'Delivered or accepted'}: ${nice(r.start)}. Days agreed in writing: ${r.agreed ?? 'none'}. Last day to pay: ${nice(r.due)}.${r.payments.length ? ` Payments: ${r.payments.map((p) => `${n(p.amount)} on ${nice(p.date)}${p.assumed ? ' (day assumed)' : ''}`).join(', ')}.` : ''}</p>
+    <table><tr><th>From</th><th>To</th><th>Days</th><th>Sum at the start</th><th>Yearly rate</th><th>Interest</th></tr>${r.months.map((m) => `<tr><td>${nice(m.from)}</td><td>${nice(m.to)}</td><td>${m.days}</td><td>${n(m.open)}</td><td>${m.rates.map((x) => `${x}%`).join(', then ')}</td><td>${n(m.interest)}</td></tr>`).join('')}<tr><th colspan="5">Interest on this bill</th><th>${n(r.interest)}</th></tr></table>`).join('')}
+  <h2>Total</h2><p>Still open: ${n(list.reduce((s, r) => s + r.left, 0))}. Interest: ${n(list.reduce((s, r) => s + r.interest, 0))}. A working paper, not checked by a lawyer or an accountant.</p>`;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; if (b.id !== 'erase') eraseArmed = false;
+  for (const k of Object.keys(DO)) if (b.dataset[k] !== undefined) { DO[k](Number(b.dataset[k])); return; }
+  if (b.dataset.lang) { state.lang = b.dataset.lang; draw(); } else if (b.dataset.letterLang) showLetter(b.dataset.letterLang);
+  else if (b.dataset.close !== undefined) b.closest('dialog').close();
+  else if (b.id === 'new') { own(); fields(); draw(); } else if (b.id === 'pick') $('#file').click(); else if (b.id === 'restore') $('#backup-file').click();
+  else if (b.id === 'add-rows') take(readBills($('#t-bills').value, now()), $('#full').checked);
+  else if (b.id === 'erase') { if (!eraseArmed) { eraseArmed = true; b.textContent = t('sure'); return; } eraseArmed = false; state = { ...structuredClone(EMPTY), lang: state.lang }; try { localStorage.removeItem(KEY); } catch { /* storage is off */ } fields(); draw(); $('#r-data').textContent = t('reset'); }
+  else if (b.id === 'backup') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' })); a.download = `dues-desk-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (b.id === 'dlg-copy') { const x = $('#dlg textarea'); x.select(); (navigator.clipboard?.writeText(x.value) ?? Promise.reject()).then(() => { b.textContent = t('copied'); }, () => { b.textContent = 'Ctrl+C'; }); }
+  else if (b.id === 'dlg-send') { const p = shown.buyers[current].phone.replace(/\D/g, ''); window.open(`https://wa.me/${p.length === 10 ? `91${p}` : p}?text=${encodeURIComponent($('#dlg textarea').value)}`, '_blank', 'noopener'); }
 });
-$('#dlg').addEventListener('click', async (e) => {
-  if (e.target.closest('[data-close]')) $('#dlg').close();
-  if (e.target.id === 'dlg-copy') { const t = $('#dlg textarea'); try { await navigator.clipboard.writeText(t.value); $('#dlg-copy').textContent = 'Copied'; } catch { t.select(); $('#dlg-copy').textContent = 'Press Ctrl+C'; } }
-});
-$('#me').value = EXAMPLE.me; $('#udyam').value = EXAMPLE.udyam; $('#kind').value = EXAMPLE.kind; $('#size').value = EXAMPLE.size; $('#t-bills').value = EXAMPLE.bills; draw();
+$('#ask form').addEventListener('submit', (e) => { e.preventDefault(); if (onSave() === false) { $('#ask-r').textContent = t('check'); return; } $('#ask').close(); draw(); });
+for (const k of ['me', 'udyam', 'kind', 'size']) $(`#${k}`).addEventListener('input', (e) => { state[k] = e.target.value; draw(); });
+$('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) await takeFile(f); e.target.value = ''; });
+$('#backup-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; let s = null; try { s = tidy(JSON.parse(await f.text())); } catch { /* not JSON */ } if (s) { state = s; fields(); draw(); } $('#r-data').textContent = t(s ? 'restored' : 'badBackup'); e.target.value = ''; });
+fields(); draw();
 
 })();</script>
 </body>

@@ -51,7 +51,7 @@ test('reads a bill with a part payment on two lines, and refuses a true repeat',
 test('rows that would give a wrong sum are left out with a reason', () => {
   const r = readBills('Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on\n1,A,1/6/2026,1,00,000,30,,\n2,A,1/1/2027,100,,,\n3,A,1/6/2026,100,soon,,\n4,A,1/6/2026,100,,50,\n5,A,1/6/2026,100,,500,1/7/2026\n6,A,1/1/2018,100,,,', today);
   assert.equal(r.items.length, 0); assert.deepEqual(r.bad.map((b) => b.why.slice(0, 12)), ['too many col', 'date is in t', 'agreed days ', 'payment need', 'paid more th', 'older than 7']);
-  assert.match(readBills('a,b\n1,2', today).error, /invoice number, buyer, amount, delivery date/);
+  assert.match(readBills('a,b\n1,2', today).error, /Missing: invoice number, buyer, amount, delivery date/);
 });
 test('who the law covers', () => {
   const b = { start: '2026-01-01' }; assert.equal(covered(b, ok), ''); assert.match(covered(b, { ...ok, size: 'medium' }), /Medium/); assert.match(covered(b, { ...ok, kind: 'trader' }), /Traders/); assert.match(covered(b, { ...ok, udyam: '2026-01-02' }), /before your Udyam/); assert.match(covered(b, { ...ok, udyam: null }), /Add your Udyam/); assert.equal(covered(b, { ...ok, udyam: '2026-01-01' }), '');

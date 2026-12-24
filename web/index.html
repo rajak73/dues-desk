@@ -8,40 +8,49 @@
 </head>
 <body>
 <header>
-  <h1>Who owes you money, and what should you send today?</h1>
-  <p>For small Indian makers and service firms. Works out the last legal day to pay, the interest on each late bill, and the next letter. Nothing you type leaves this browser, and it is gone when you close the page.</p>
-  <p class="early"><strong>Early version.</strong> Not checked by a lawyer or an accountant. Show the figures to one of them before you send a demand or file a claim.</p>
+  <div class="row lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="hi" lang="hi">हिन्दी</button></div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <p class="early" data-h="early"></p>
 </header>
 <main>
   <div class="stack">
     <section aria-labelledby="h-t">
-      <h2 id="h-t">Buyers to chase, <span id="date"></span></h2>
-      <p id="example" class="note" style="margin:0 0 12px">This is an example with a made-up firm. <button class="quiet" id="new" style="color:var(--accent);text-decoration:underline">Start with your own</button></p>
+      <h2 id="h-t"><span data-t="chase"></span>, <span id="date"></span></h2>
+      <p id="example" class="note" style="margin:0 0 12px"><span data-t="example"></span> <button class="quiet" id="new" data-t="start" style="color:var(--accent);text-decoration:underline"></button></p>
       <ul class="count" id="count"></ul>
       <ul class="jobs" id="jobs"></ul>
     </section>
-    <section aria-labelledby="h-r"><h2 id="h-r">Every bill</h2><div class="scroll"><table><thead><tr><th scope="col">Bill</th><th scope="col">Last day to pay</th><th scope="col">Still open</th><th scope="col">Interest so far</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div></section>
   </div>
   <div class="stack">
-    <section aria-labelledby="h-m"><h2 id="h-m">1. Your firm</h2>
+    <section aria-labelledby="h-b"><h2 id="h-b" data-t="add"></h2>
+      <p class="note" style="margin:0 0 12px" data-t="addHelp"></p>
+      <label class="check"><input type="checkbox" id="full"><span data-t="full"></span></label>
+      <div class="row" style="margin-top:12px"><button class="main" id="pick" data-t="pick"></button></div>
+      <input type="file" id="file" accept=".xlsx,.xml,.csv,.txt,.tsv">
+      <div id="r-bills" role="status"></div>
+      <details><summary data-t="paste"></summary>
+        <label style="margin-top:10px"><span class="sr" data-t="paste"></span><textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on, Phone"></textarea></label>
+        <p class="note" data-t="pasteHelp"></p><div class="row" style="margin-top:10px"><button id="add-rows" data-t="addRows"></button></div>
+      </details>
+    </section>
+    <section aria-labelledby="h-m"><h2 id="h-m" data-t="firm"></h2>
       <div class="fields">
-        <label>Name on letters<input id="me"></label>
-        <label>Udyam registration date<input id="udyam" type="date"></label>
-        <label>What you do<select id="kind"><option value="maker">Make goods</option><option value="service">Provide services</option><option value="trader">Buy and resell</option></select></label>
-        <label>Size on your Udyam certificate<select id="size"><option value="micro">Micro</option><option value="small">Small</option><option value="medium">Medium</option></select></label>
+        <label><span data-t="name"></span><input id="me"></label>
+        <label><span data-t="udyam"></span><input id="udyam" type="date"></label>
+        <label><span data-t="does"></span><select id="kind"><option value="maker" data-t="maker"></option><option value="service" data-t="service"></option><option value="trader" data-t="trader"></option></select></label>
+        <label><span data-t="size"></span><select id="size"><option value="micro" data-t="micro"></option><option value="small" data-t="small"></option><option value="medium" data-t="medium"></option></select></label>
       </div>
     </section>
-    <section aria-labelledby="h-b"><h2 id="h-b">2. Your bills</h2>
-      <label>Paste from Tally or a spreadsheet<textarea id="t-bills" spellcheck="false" placeholder="Invoice, Buyer, Delivered, Amount, Agreed days, Paid, Paid on"></textarea></label>
-      <p class="note">The first line names the columns. Dates are day/month/year. The clock starts on the day the buyer accepted the goods, so use the delivery date and not the invoice date. Fill in agreed days only if they are in writing.</p>
-      <div id="r-bills" role="status"></div>
-    </section>
-    <section aria-labelledby="h-h"><h2 id="h-h">How the interest is worked out</h2>
-      <p class="note" style="margin:0">Three times the RBI Bank Rate, compounded each month, as section 16 of the MSMED Act says. Today that is <strong id="rate"></strong> a year. When the Bank Rate changed during a delay, each day uses the rate of that day. A council or court may do it another way. Payments are taken off the bill first, which gives the lower figure. The rates were last checked on 24 December 2026.</p>
-    </section>
+    <section aria-labelledby="h-s"><h2 id="h-s" data-t="safe"></h2><p class="note" style="margin:0 0 12px" data-t="safeText"></p>
+      <div class="row"><button id="backup" data-t="backup"></button><button id="restore" data-t="restore"></button><button class="quiet" id="erase" data-t="erase"></button></div><input type="file" id="backup-file" accept=".json" hidden><p class="note" id="r-data" role="status"></p></section>
+    <section aria-labelledby="h-h"><h2 id="h-h" data-t="how"></h2><p class="note" style="margin:0" id="how"></p></section>
   </div>
 </main>
-<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><textarea aria-label="Text to copy"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy">Copy</button><button data-close>Close</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
+<dialog id="ask" aria-labelledby="ask-h"><form><h2 id="ask-h"></h2><div id="ask-body" class="fields" style="grid-template-columns:minmax(0,1fr)"></div><p class="note" id="ask-r" role="status"></p><div class="row" style="margin-top:12px"><button class="main" type="submit" data-t="save"></button><button type="button" data-close data-t="close"></button></div></form></dialog>
+<div id="paper"></div>
 <script>/*SCRIPT*/</script>
 </body>
 </html>

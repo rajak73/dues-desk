@@ -1,6 +1,7 @@
 // A made-up parts maker with four buyers.
 export const EXAMPLE = {
-  today: '2026-12-24', me: 'Example Fasteners', udyam: '2021-04-12', kind: 'maker', size: 'small',
+  today: '2026-12-24',
+  promises: [{ buyer: 'Kaveri Agro Tools', date: '2026-12-18', made: '2026-12-08' }, { buyer: 'Sagar Pumps', date: '2026-12-29', made: '2026-12-22' }], me: 'Example Fasteners', udyam: '2021-04-12', kind: 'maker', size: 'small',
   bills: `Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on
 EF-118,Northline Motors Pvt Ltd,04/07/2026,"2,85,000",60,"1,00,000",15/09/2026
 EF-126,Northline Motors Pvt Ltd,11/08/2026,"1,92,500",60,,
