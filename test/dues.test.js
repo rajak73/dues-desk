@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { paise, rupees, day, addMonths, lastDay, rateOn, interest, readBills, look, letter, claimSheet, covered, key } from '../src/dues.js';
+import { paise, rupees, day, addMonths, lastDay, rateOn, interest, readBills, look, letter, claimSheet, covered, key, setPhone } from '../src/dues.js';
+import { EXAMPLE } from '../scripts/example.js';
 
 const today = '2026-12-24'; const ok = { udyam: '2020-08-01', kind: 'maker', size: 'small' };
 const read = (rows) => { const r = readBills(`Invoice,Buyer,Delivered,Amount,Agreed days,Paid,Paid on\n${rows}`, today); assert.equal(r.error, ''); assert.deepEqual(r.bad, []); return r.items; };
@@ -9,7 +10,7 @@ const near = (a, b, d = 1) => assert.ok(Math.abs(a - b) <= d, `${a} is not near 
 test('Indian amounts in and out', () => {
   assert.equal(paise('1,25,000.50'), 12500050); assert.equal(paise('₹ 500/-'), 50000); assert.equal(paise('Rs. 1,000'), 100000); assert.equal(paise('INR 12'), 1200);
   for (const x of ['1,25', '12.345', 'abc', '-5', '']) assert.equal(paise(x), null, x);
-  assert.equal(rupees(12500050), 'Rs 1,25,001'); assert.equal(rupees(100000000), 'Rs 10,00,000'); assert.equal(rupees(99900), 'Rs 999'); assert.equal(rupees(1234567800), 'Rs 1,23,45,678');
+  assert.equal(rupees(12500050), '₹1,25,001'); assert.equal(rupees(100000000), '₹10,00,000'); assert.equal(rupees(99900), '₹999'); assert.equal(rupees(1234567800), '₹1,23,45,678');
 });
 test('dates are day first', () => {
   assert.equal(day('5/12/2026'), '2026-12-05'); assert.equal(day('24-Dec-26'), '2026-12-24'); assert.equal(day('24 December 2026'), '2026-12-24'); assert.equal(day('2026-02-28'), '2026-02-28');
@@ -54,7 +55,9 @@ test('rows that would give a wrong sum are left out with a reason', () => {
   assert.match(readBills('a,b\n1,2', today).error, /Missing: buyer, invoice number, amount, delivery date/);
 });
 test('who the law covers', () => {
-  const b = { start: '2026-01-01' }; assert.equal(covered(b, ok), ''); assert.match(covered(b, { ...ok, size: 'medium' }), /Medium/); assert.match(covered(b, { ...ok, kind: 'trader' }), /Traders/); assert.match(covered(b, { ...ok, udyam: '2026-01-02' }), /before your Udyam/); assert.match(covered(b, { ...ok, udyam: null }), /Add your Udyam/); assert.equal(covered(b, { ...ok, udyam: '2026-01-01' }), '');
+  const b = { start: '2026-01-01' }; const why = (p) => covered(b, { ...ok, ...p });
+  assert.deepEqual([why({}), why({ size: 'medium' }), why({ kind: 'trader' }), why({ udyam: null }), why({ udyam: '2026-01-02' }), why({ udyam: '2026-01-01' })],
+    ['', 'd_medium', 'd_trader', 'd_udyam', 'd_before', '']);
 });
 test('buyers are ranked by how late, then by money, and names join up', () => {
   const r = look(read('1,Shah Traders Pvt. Ltd.,1/12/2026,90000,,,\n2,Alpha,1/8/2026,1000,,,\n3,Beta,1/8/2026,5000,,,\n4,M/s Shah Traders,20/12/2026,100,,,\n5,Gamma,15/11/2026,700,,,'), today, ok);
@@ -72,3 +75,8 @@ test('the claim sheet adds up and can\'t run a formula', () => {
   const n = s.split('\n').filter((l) => /^[12],/.test(l)).map((l) => Number(/,(\d+\.\d\d),[^,]*$/.exec(l)[1])); assert.equal(Number(/^Total.*,(\d+\.\d\d),$/m.exec(s)[1]).toFixed(2), (n[0] + n[1]).toFixed(2));
 });
 test('bills three years past due are marked for a time limit check', () => { const r = look(read('1,A,1/10/2023,100,,,\n2,A,1/1/2024,100,,,'), today, ok).rows; assert.deepEqual(r.map((x) => x.old), [true, false]); });
+test('a phone given for any buyer is saved on that buyer\'s bills only', () => {
+  const bills = readBills(EXAMPLE.bills, EXAMPLE.today).items; const second = look(bills, EXAMPLE.today, ok).buyers[1].buyer;
+  setPhone(bills, second, '98765 43210');
+  for (const b of bills) assert.equal(b.phone, key(b.buyer) === key(second) ? '9876543210' : '', b.number);
+});
