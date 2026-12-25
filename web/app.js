@@ -1,4 +1,4 @@
-import { readRows, readBills, mergeBills, openOf, idOf, look, letter, claimSheet, rupees, nice, rateOn, paise, day, FIRST, headingOf } from '../src/dues.js';
+import { readRows, readBills, mergeBills, openOf, idOf, look, letter, claimSheet, rupees, nice, rateOn, paise, day, FIRST, headingOf, setPhone } from '../src/dues.js';
 import { readFile } from '../src/files.js';
 import { say } from './words.js';
 
@@ -6,7 +6,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const KEY = 'dues-desk-v2';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [], phones: {} };
+const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [] };
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
 let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false, showAll = false, lastFile = null;
 let state = load();
@@ -26,8 +26,6 @@ const t = (k, fill) => say(state.lang, k, fill);
 const own = () => { if (state.example) state = { ...structuredClone(EMPTY), lang: state.lang }; };
 const me = () => state.me.trim() || '[your firm]';
 const count = (n) => (n === 1 ? t('bills1') : t('billsN', { x: n }));
-const DOUBT = [[/^Medium/, 'd_medium'], [/^Traders/, 'd_trader'], [/^Add your/, 'd_udyam'], [/^Supplied/, 'd_before']];
-const doubt = (d) => t(DOUBT.find(([r]) => r.test(d))[1]);
 
 function words() {
   document.documentElement.lang = state.lang;
@@ -38,7 +36,8 @@ function words() {
 }
 function fields() { for (const k of ['me', 'udyam', 'kind', 'size']) $(`#${k}`).value = state[k]; }
 function job(b) {
-  const i = shown.buyers.indexOf(b); const paidLate = !b.late.length; const doubts = [...new Set(b.claim.map((r) => r.doubt).filter(Boolean))].map(doubt); const on = b.claim;
+  const i = shown.buyers.indexOf(b); const paidLate = !b.late.length; const on = b.claim;
+  const doubts = [...new Set(on.map((r) => r.doubt).filter(Boolean))].map((d) => t(d, { x: state.udyam && nice(state.udyam) }));
   const notes = [...doubts, ...(on.some((r) => r.guessed) ? [t('guessed')] : []), ...(on.some((r) => r.termsFrom === 'due date') ? [t('terms')] : []), ...(on.some((r) => r.assumed) ? [t('assumed')] : []), ...(on.some((r) => r.old) ? [t('old')] : [])];
   const tone = paidLate ? 'unknown' : { claim: 'fail', firm: 'unknown', polite: 'unknown', held: 'pass' }[b.step];
   return `<li class="job"><h3>${esc(b.buyer)}<span class="tag ${tone}">${paidLate ? t('s_paid') : t(`s_${b.step}`)}</span></h3>
@@ -49,6 +48,7 @@ function job(b) {
 function draw() {
   const d = today(); shown = look(state.bills, d, { udyam: state.udyam || null, kind: state.kind, size: state.size }, state.promises);
   words(); $('#date').textContent = nice(d); $('#example').hidden = !state.example;
+  $('#udyam-ask').hidden = state.example || !state.bills.length || Boolean(state.udyam);
   $('#count').innerHTML = [[rupees(shown.buyers.reduce((s, b) => s + b.left, 0)), t('late')], [rupees(shown.buyers.reduce((s, b) => s + b.interest, 0)), t('lawful')]].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
   const chase = shown.buyers.filter((b) => b.late.length || b.interest);
   $('#jobs').innerHTML = chase.map(job).join('') || `<li class="job"><p>${t(state.bills.length ? 'fine' : 'none')}</p></li>`;
@@ -80,25 +80,33 @@ function trouble() {
   return [`Dues desk 0.3, ${now()}, language ${state.lang}`, `Saved: ${state.example ? 'example' : `${state.bills.length} bills, ${shown.buyers.length} buyers`}, ${canSave ? 'saving works' : 'saving is blocked'}`, `Screen: ${window.innerWidth} wide`, `Browser: ${navigator.userAgent}`, '',
     ...(f ? [`File: ${/\.\w{1,5}$/.exec(f.name)?.[0] ?? 'no ending'}, ${f.sheets.length} sheets${f.error ? `, stopped: ${f.error}` : ''}`, ...f.sheets.slice(0, 3).flatMap((rows, i) => [`Sheet ${i + 1}: ${rows.length} lines, ${f.read[i].items.length} bills, ${f.read[i].credits ?? 0} credits, ${f.read[i].bad.length} left out${f.read[i].error ? `, ${f.read[i].error}` : ''}`, ...rows.slice(0, 12).map((r, n) => `  ${n + 1}: ${r.map((c) => shape(String(c))).join(' | ') || 'blank'}`), ...f.read[i].bad.slice(0, 10).map((b) => `  left out, line ${b.row}: ${plainWhy(b.why)}`)])] : ['No file added since the page was opened.'])].join('\n');
 }
-function showLetter(lang) { const b = shown.buyers[current]; $('#dlg textarea').value = letter(b, today(), me(), lang); for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang)); }
-function openText(title, sheet) { $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy'); $('#dlg').showModal(); }
+function showLetter(lang) {
+  const b = shown.buyers[current], named = Boolean(state.me.trim()); $('#dlg textarea').value = letter(b, today(), me(), lang);
+  for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang));
+  $('#dlg-copy').disabled = $('#dlg-send').disabled = !named; $('#dlg-need').hidden = named; // a letter must not go out signed "[your firm]"
+}
+function openText(title, sheet) {
+  $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy');
+  if (sheet) { $('#dlg-copy').disabled = false; $('#dlg-need').hidden = true; }
+  $('#dlg').showModal();
+}
 const field = (label, input) => `<label>${label}${input}</label>`;
 function ask(title, html, done) { $('#ask-h').textContent = title; $('#ask-body').innerHTML = html; $('#ask-r').textContent = ''; onSave = done; $('#ask').showModal(); }
 const got = (k) => $(`#ask [data-k="${k}"]`)?.value.trim() ?? '';
 const saved = (id) => state.bills.find((b) => idOf(b) === id);
+const goTo = (input) => { input.scrollIntoView({ block: 'center' }); input.focus({ preventScroll: true }); };
 
 const DO = {
   letter(i) { current = i; showLetter(state.lang); openText(shown.buyers[i].buyer, false); },
   sheet(i) { $('#dlg textarea').value = claimSheet(shown.buyers[i], today(), me()); openText(t('sheet'), true); },
-  promise(i) { const b = shown.buyers[i]; ask(b.buyer, field(t('when'), `<input type="date" data-k="date" min="${today()}">`) + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(b.phone)}">`), () => { const d = got('date'); if (!isDay(d) || d < today()) return false; state.promises.push({ buyer: b.buyer, date: d, made: today() }); setPhone(b, got('phone')); return true; }); },
+  promise(i) { const b = shown.buyers[i]; ask(b.buyer, field(t('when'), `<input type="date" data-k="date" min="${today()}">`) + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(b.phone)}">`), () => { const d = got('date'); if (!isDay(d) || d < today()) return false; state.promises.push({ buyer: b.buyer, date: d, made: today() }); setPhone(state.bills, b.buyer, got('phone')); return true; }); },
   pay(i) { const b = shown.buyers[i]; const open = b.bills.filter((r) => r.left); ask(b.buyer, field(t('which'), `<select data-k="id">${open.map((r) => `<option value="${esc(idOf(r))}">${esc(r.number)}, ${rupees(r.left)}</option>`).join('')}</select>`) + field(t('howMuch'), '<input data-k="amount" inputmode="decimal">') + field(t('day'), `<input type="date" data-k="date" value="${today()}" max="${today()}">`), () => { const bill = saved(got('id')), a = paise(got('amount')), d = got('date'); if (!a || a > openOf(bill) || !isDay(d) || d > today()) return false; bill.payments.push({ date: d, amount: a }); bill.payments.sort((x, y) => x.date.localeCompare(y.date)); return true; }); },
   edit(i) { const r = shown.rows[i]; const bill = saved(idOf(r)), last = bill.payments.at(-1); ask(`${r.number}, ${r.buyer}`, field(t('delivered'), `<input type="date" data-k="start" value="${bill.start}" max="${today()}">`) + field(t('agreed'), `<input data-k="agreed" inputmode="numeric" value="${bill.agreed ?? ''}">`) + (last ? field(t('payDay'), `<input type="date" data-k="pay" value="${last.date}" max="${today()}">`) : '') + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(bill.phone)}">`), () => {
     const s = got('start'), a = got('agreed'), p = got('pay'); if (!isDay(s) || s > today() || s < FIRST || !/^\d{0,3}$/.test(a) || (last && (!isDay(p) || p > today()))) return false;
     bill.billed ??= bill.start; bill.start = s; bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
-    if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(r, got('phone')); return true; }); },
+    if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(state.bills, r.buyer, got('phone')); return true; }); },
   print(i) { $('#paper').innerHTML = paper(shown.buyers[i]); window.print(); },
 };
-function setPhone(b, phone) { const p = phone.replace(/[^\d+]/g, ''); for (const x of state.bills) if (shown.buyers.find((g) => g.buyer === b.buyer || g.bills.some((r) => idOf(r) === idOf({ ...b, number: r.number })))?.bills.some((r) => idOf(r) === idOf(x))) x.phone = p; }
 
 function paper(g) {
   const list = g.claim.filter((r) => !r.doubt); const n = (v) => (v / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -109,10 +117,12 @@ function paper(g) {
 }
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return; if (b.id !== 'erase') eraseArmed = false;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id !== 'erase' && eraseArmed) { eraseArmed = false; $('#erase').textContent = t('erase'); }
   for (const k of Object.keys(DO)) if (b.dataset[k] !== undefined) { DO[k](Number(b.dataset[k])); return; }
   if (b.dataset.lang) { state.lang = b.dataset.lang; draw(); } else if (b.dataset.letterLang) showLetter(b.dataset.letterLang);
   else if (b.dataset.close !== undefined) b.closest('dialog').close();
+  else if (b.dataset.focus) { b.closest('dialog')?.close(); goTo($(`#${b.dataset.focus}`)); }
   else if (b.id === 'new') { own(); fields(); draw(); } else if (b.id === 'pick') $('#file').click(); else if (b.id === 'restore') $('#backup-file').click();
   else if (b.id === 'all') { showAll = true; draw(); } else if (b.id === 'copy-report') { $('#dlg textarea').value = trouble(); openText(t('trouble'), true); }
   else if (b.id === 'add-rows') take(readBills($('#t-bills').value, now()), $('#full').checked);

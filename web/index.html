@@ -21,6 +21,7 @@
       <h2 id="h-t"><span data-t="chase"></span>, <span id="date"></span></h2>
       <p id="example" class="note" style="margin:0 0 12px"><span data-t="example"></span> <button class="quiet" id="new" data-t="start" style="color:var(--accent);text-decoration:underline"></button></p>
       <ul class="count" id="count"></ul>
+      <p class="banner unknown" id="udyam-ask" hidden><span data-t="udyamAsk"></span> <button data-focus="udyam" data-t="udyamGo"></button></p>
       <ul class="jobs" id="jobs"></ul>
     </section>
     <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div><button id="all" hidden></button></section>
@@ -51,7 +52,9 @@
     <section aria-labelledby="h-w"><h2 id="h-w" data-t="trouble"></h2><p class="note" style="margin:0 0 12px" data-t="troubleText"></p><button id="copy-report" data-t="copyReport"></button></section>
   </div>
 </main>
-<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea>
+  <p class="note" id="dlg-need" hidden><span data-t="needName"></span> <button data-focus="me" data-t="addName"></button></p>
+  <div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
 <dialog id="ask" aria-labelledby="ask-h"><form><h2 id="ask-h"></h2><div id="ask-body" class="fields" style="grid-template-columns:minmax(0,1fr)"></div><p class="note" id="ask-r" role="status"></p><div class="row" style="margin-top:12px"><button class="main" type="submit" data-t="save"></button><button type="button" data-close data-t="close"></button></div></form></dialog>
 <div id="paper"></div>
 <script>/*SCRIPT*/</script>

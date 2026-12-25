@@ -47,7 +47,7 @@ test('a promise ahead gives time, a broken one hardens the next letter', () => {
   assert.equal(step([{ buyer: 'A', date: '2026-12-10', made: '2026-12-01' }]).broken, 0);
 });
 test('the Hindi letters carry the same figures and keep the law out when it may not apply', () => {
-  const f = list('1-Aug-26,1,A,100000,1-Sep-26'); const g = look(f, today, ok).buyers[0], n = look(f, today, { ...ok, kind: 'trader' }).buyers[0]; const nums = (s) => s.match(/Rs \d[\d,]*\d/g).sort();
+  const f = list('1-Aug-26,1,A,100000,1-Sep-26'); const g = look(f, today, ok).buyers[0], n = look(f, today, { ...ok, kind: 'trader' }).buyers[0]; const nums = (s) => s.match(/₹\d[\d,]*\d/g).sort();
   assert.deepEqual(nums(letter(g, today)), nums(letter(g, today, '[your firm]', 'hi'))); assert.match(letter(g, today, 'x', 'hi'), /धारा 16[\s\S]*धारा 18/); assert.ok(!/धारा|MSMED/.test(letter(n, today, 'x', 'hi')));
 });
 test('the month table adds up to the interest and its sums carry forward', () => {
