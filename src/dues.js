@@ -28,7 +28,7 @@ export function paise(v) {
 }
 export function rupees(p) {
   const whole = Math.round(p / 100); const s = String(Math.abs(whole)); const head = s.slice(0, -3);
-  return `${whole < 0 ? '-' : ''}Rs ${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
+  return `${whole < 0 ? '-' : ''}₹${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
 }
 // Day first, as in India: 24/12/2026, 24-12-26, 24-Dec-2026. Also 2026-12-24, Tally's 20261224 and Excel's day number.
 export function day(v) {
@@ -182,14 +182,22 @@ export function mergeBills(saved, fresh, { full = false, today }) {
   if (full) for (const b of bills) if (!seen.has(idOf(b)) && openOf(b) > 0) { b.payments.push({ date: today, amount: openOf(b), assumed: true }); out.paid++; }
   return { bills, ...out };
 }
+/** Saves a phone number on every bill of one buyer. */
+export function setPhone(bills, buyer, phone) {
+  const k = key(buyer), p = phone.replace(/[^\d+]/g, '');
+  for (const b of bills) if (key(b.buyer) === k) b.phone = p;
+}
 export const key = (n) => n.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(m\/s|pvt|private|ltd|limited|llp)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** profile: { udyam: date or null, kind: 'maker' | 'service' | 'trader', size: 'micro' | 'small' | 'medium' } */
+/**
+ * Why the law may not cover a bill, as the key of the page's words for it, or '' when it does.
+ * profile: { udyam: date or null, kind: 'maker' | 'service' | 'trader', size: 'micro' | 'small' | 'medium' }
+ */
 export function covered(bill, profile) {
-  if (profile.size === 'medium') return 'Medium firms can\'t claim under this law.';
-  if (profile.kind === 'trader') return 'Traders are usually refused under this law.';
-  if (!profile.udyam) return 'Add your Udyam date to know whether this bill is covered.';
-  if (bill.start < profile.udyam) return `Supplied before your Udyam date of ${nice(profile.udyam)}, so it may be refused.`;
+  if (profile.size === 'medium') return 'd_medium';
+  if (profile.kind === 'trader') return 'd_trader';
+  if (!profile.udyam) return 'd_udyam';
+  if (bill.start < profile.udyam) return 'd_before';
   return '';
 }
 

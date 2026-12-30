@@ -7,7 +7,7 @@
 <meta name="description" content="See which buyers are late, the interest the MSMED Act allows, and the next letter to send. Your bills stay on your device.">
 <title>Dues desk</title>
 <style>:root{--ink:#1d2a26;--soft:#56655f;--line:#d3dcd7;--paper:#fff;--desk:#eef3f0;--accent:#0a5f55;--good:#0b6b46;--good-bg:#e3f3eb;--bad:#a8321f;--bad-bg:#fbe9e5;--ask:#7a5200;--ask-bg:#fdf1d6;--field:#fff}
-@media (prefers-color-scheme:dark){:root{--ink:#e7efeb;--soft:#a2b3ab;--line:#35463f;--paper:#1a2622;--desk:#101a17;--accent:#7fd6c6;--good:#7fdcb2;--good-bg:#16382c;--bad:#ffab9b;--bad-bg:#42211c;--ask:#f5cd7a;--ask-bg:#3b2f14;--field:#141c2c}}
+@media (prefers-color-scheme:dark){:root{--ink:#e7efeb;--soft:#a2b3ab;--line:#35463f;--paper:#1a2622;--desk:#101a17;--accent:#7fd6c6;--good:#7fdcb2;--good-bg:#16382c;--bad:#ffab9b;--bad-bg:#42211c;--ask:#f5cd7a;--ask-bg:#3b2f14;--field:#13201c}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:28px 20px 8px;max-width:1180px;margin:auto}
@@ -23,49 +23,23 @@ label{display:grid;gap:4px;font-size:.86rem;color:var(--soft)}
 input,select,textarea,button{font:inherit;color:var(--ink)}
 input,select,textarea{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-input.num{font-variant-numeric:tabular-nums}
-.rule{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--desk);font-size:.93rem}
 button{min-height:42px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
 button:hover{border-color:var(--accent)}
 button.main{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
 button.quiet{color:var(--soft);border-color:transparent;padding-inline:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.ask{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.ask:first-of-type{border-top:0;padding-top:0}
-.ask p{margin:0;flex:1 1 260px}
-.yn{display:flex}
-.yn button{border-radius:0;min-width:62px}
-.yn button:first-child{border-radius:4px 0 0 4px}
-.yn button:last-child{border-radius:0 4px 4px 0;border-left:0}
-.yn button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.result{position:sticky;top:14px}
-.verdict{border-radius:5px;padding:14px 16px;margin-bottom:14px}
-.verdict strong{display:block;font-size:1.24rem;line-height:1.25}
-.verdict p{margin:4px 0 0}
 .pass{background:var(--good-bg);color:var(--good)}
 .fail{background:var(--bad-bg);color:var(--bad)}
 .unknown{background:var(--ask-bg);color:var(--ask)}
-.test{padding:12px 0;border-top:1px solid var(--line)}
-.test h3{font-size:.97rem;margin:0;display:flex;justify-content:space-between;gap:10px}
-.test p{margin:4px 0 0;font-size:.92rem}
-.test .need{color:var(--soft)}
 .tag{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
-.or{margin:0;padding:6px 0 10px;color:var(--soft);font-size:.9rem;border-top:1px solid var(--line)}
-.bar{position:relative;height:10px;background:var(--desk);border:1px solid var(--line);border-radius:2px;margin:9px 0 3px}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--good)}
-.bar.low i{background:var(--bad)}
-.bar b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
-.bar-note{font-size:.84rem;color:var(--soft);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.fix{border:1px solid var(--accent);border-radius:5px;padding:14px;margin:0 0 14px}
-.fix p{margin:0 0 10px}
 .note{font-size:.88rem;color:var(--soft);margin:12px 0 0}
-.saving{font-variant-numeric:tabular-nums;margin:0 0 14px}
 dialog{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:min(620px,94vw);padding:20px}
 dialog::backdrop{background:rgb(10 16 30/.55)}
 textarea{min-height:200px;resize:vertical}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #file{display:none}
-@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}.result{position:static}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){header,main{padding-inline:14px}section{padding:16px}}
 .jobs{list-style:none;margin:0;padding:0}
 .job{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:6px}
@@ -73,12 +47,9 @@ textarea{min-height:200px;resize:vertical}
 .job h3{margin:0;font-size:1.02rem;display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 .job p{margin:0}
 .job .who{color:var(--soft);font-size:.9rem}
-.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--soft);font-weight:500}
-.track{width:120px;height:9px;background:var(--desk);border:1px solid var(--line);position:relative;display:inline-block}
-.track i{position:absolute;inset:0 auto 0 0;background:var(--good)}.track.low i{background:var(--bad)}
 .banner{padding:12px 14px;border-radius:5px;margin-bottom:14px}
 .count{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
 .count strong{font-size:1.5rem;display:block;line-height:1.1}
@@ -107,6 +78,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;col
       <h2 id="h-t"><span data-t="chase"></span>, <span id="date"></span></h2>
       <p id="example" class="note" style="margin:0 0 12px"><span data-t="example"></span> <button class="quiet" id="new" data-t="start" style="color:var(--accent);text-decoration:underline"></button></p>
       <ul class="count" id="count"></ul>
+      <p class="banner unknown" id="udyam-ask" hidden><span data-t="udyamAsk"></span> <button data-focus="udyam" data-t="udyamGo"></button></p>
       <ul class="jobs" id="jobs"></ul>
     </section>
     <section aria-labelledby="h-r"><h2 id="h-r" data-t="every"></h2><div id="rows"></div><button id="all" hidden></button></section>
@@ -137,7 +109,9 @@ details{margin-top:14px}summary{cursor:pointer;min-height:42px;padding:9px 0;col
     <section aria-labelledby="h-w"><h2 id="h-w" data-t="trouble"></h2><p class="note" style="margin:0 0 12px" data-t="troubleText"></p><button id="copy-report" data-t="copyReport"></button></section>
   </div>
 </main>
-<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea><div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div class="row lang" id="dlg-lang" style="margin-bottom:10px"><button data-letter-lang="en">English</button><button data-letter-lang="hi" lang="hi">हिन्दी</button></div><textarea aria-labelledby="dlg-h"></textarea>
+  <p class="note" id="dlg-need" hidden><span data-t="needName"></span> <button data-focus="me" data-t="addName"></button></p>
+  <div class="row" style="margin-top:12px"><button class="main" id="dlg-copy"></button><button id="dlg-send" data-t="whatsapp"></button><button data-close data-t="close"></button></div></dialog>
 <dialog id="ask" aria-labelledby="ask-h"><form><h2 id="ask-h"></h2><div id="ask-body" class="fields" style="grid-template-columns:minmax(0,1fr)"></div><p class="note" id="ask-r" role="status"></p><div class="row" style="margin-top:12px"><button class="main" type="submit" data-t="save"></button><button type="button" data-close data-t="close"></button></div></form></dialog>
 <div id="paper"></div>
 <script>(() => {
@@ -173,7 +147,7 @@ function paise(v) {
 }
 function rupees(p) {
   const whole = Math.round(p / 100); const s = String(Math.abs(whole)); const head = s.slice(0, -3);
-  return `${whole < 0 ? '-' : ''}Rs ${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
+  return `${whole < 0 ? '-' : ''}₹${head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},` : ''}${s.slice(-3)}`;
 }
 // Day first, as in India: 24/12/2026, 24-12-26, 24-Dec-2026. Also 2026-12-24, Tally's 20261224 and Excel's day number.
 function day(v) {
@@ -327,14 +301,22 @@ function mergeBills(saved, fresh, { full = false, today }) {
   if (full) for (const b of bills) if (!seen.has(idOf(b)) && openOf(b) > 0) { b.payments.push({ date: today, amount: openOf(b), assumed: true }); out.paid++; }
   return { bills, ...out };
 }
+/** Saves a phone number on every bill of one buyer. */
+function setPhone(bills, buyer, phone) {
+  const k = key(buyer), p = phone.replace(/[^\d+]/g, '');
+  for (const b of bills) if (key(b.buyer) === k) b.phone = p;
+}
 const key = (n) => n.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(m\/s|pvt|private|ltd|limited|llp)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** profile: { udyam: date or null, kind: 'maker' | 'service' | 'trader', size: 'micro' | 'small' | 'medium' } */
+/**
+ * Why the law may not cover a bill, as the key of the page's words for it, or '' when it does.
+ * profile: { udyam: date or null, kind: 'maker' | 'service' | 'trader', size: 'micro' | 'small' | 'medium' }
+ */
 function covered(bill, profile) {
-  if (profile.size === 'medium') return 'Medium firms can\'t claim under this law.';
-  if (profile.kind === 'trader') return 'Traders are usually refused under this law.';
-  if (!profile.udyam) return 'Add your Udyam date to know whether this bill is covered.';
-  if (bill.start < profile.udyam) return `Supplied before your Udyam date of ${nice(profile.udyam)}, so it may be refused.`;
+  if (profile.size === 'medium') return 'd_medium';
+  if (profile.kind === 'trader') return 'd_trader';
+  if (!profile.udyam) return 'd_udyam';
+  if (bill.start < profile.udyam) return 'd_before';
   return '';
 }
 
@@ -491,9 +473,12 @@ const WORDS = {
   write: ['Write the message', 'संदेश लिखें'], demand: ['Write the demand', 'मांग पत्र लिखें'], sheet: ['Claim sheet', 'दावा शीट'], working: ['Print the working', 'हिसाब प्रिंट करें'], promised: ['They gave a date', 'उन्होंने तारीख दी'], payment: ['Payment received', 'भुगतान मिला'],
   guessed: ['Some dates are invoice dates. Check the delivery date before you rely on the days.', 'कुछ तारीखें बिल की हैं। दिनों पर भरोसा करने से पहले डिलीवरी की तारीख जांच लें।'], assumed: ['A payment was spotted from your new list, so its day is assumed. Correct it under Every bill.', 'नई सूची से पता चला कि भुगतान आया है, इसलिए उसकी तारीख अंदाज़े से है। इसे सभी बिल में ठीक करें।'], terms: ['The credit days come from the due date in your file. They count only if they were agreed in writing.', 'उधार के दिन आपकी फाइल की ड्यू डेट से लिए गए हैं। ये तभी गिने जाएंगे जब लिखित में तय हुए हों।'], old: ['A bill is over three years past due. Ask a lawyer about time limits first.', 'एक बिल तीन साल से ज़्यादा पुराना है। पहले वकील से समय सीमा के बारे में पूछें।'],
   none: ['Add your bills to see who is late.', 'कौन लेट है, यह देखने के लिए अपने बिल जोड़ें।'], fine: ['No buyer is late today.', 'आज कोई भुगतान लेट नहीं है।'], nothing: ['Nothing here yet.', 'यहां अभी कुछ नहीं है।'], paid: ['Paid', 'चुकाया'], noInt: ['None', 'नहीं'], notCounted: ['Not counted', 'गिना नहीं गया'], cap: ['{x} days agreed, the law stops at 45', '{x} दिन तय हुए, कानून में सीमा 45 दिन है'], edit: ['Change', 'बदलें'],
-  d_medium: ["Medium firms can't claim under this law.", 'मध्यम उद्यम इस कानून में दावा नहीं कर सकते।'], d_trader: ['Traders are usually refused under this law.', 'व्यापारियों का दावा इस कानून में आमतौर पर नहीं माना जाता।'], d_udyam: ['Add your Udyam date to know whether this bill is covered.', 'यह बिल कानून में आता है या नहीं, जानने के लिए उद्यम की तारीख भरें।'], d_before: ['Supplied before your Udyam date, so it may be refused.', 'यह सप्लाई उद्यम पंजीकरण से पहले की है, इसलिए दावा खारिज हो सकता है।'],
+  d_medium: ["Medium firms can't claim under this law.", 'मध्यम उद्यम इस कानून में दावा नहीं कर सकते।'], d_trader: ['Traders are usually refused under this law.', 'व्यापारियों का दावा इस कानून में आमतौर पर नहीं माना जाता।'], d_udyam: ['Add your Udyam date to know whether this bill is covered.', 'यह बिल कानून में आता है या नहीं, जानने के लिए उद्यम की तारीख भरें।'], d_before: ['Supplied before your Udyam date of {x}, so it may be refused.', 'यह सप्लाई {x} के उद्यम पंजीकरण से पहले की है, इसलिए दावा खारिज हो सकता है।'],
   copy: ['Copy', 'कॉपी करें'], copied: ['Copied', 'कॉपी हो गया'], whatsapp: ['Open in WhatsApp', 'WhatsApp में खोलें'], close: ['Close', 'बंद करें'], save: ['Save', 'सेव करें'], phone: ['WhatsApp number', 'WhatsApp नंबर'], when: ['Day they will pay', 'भुगतान का दिन'], which: ['Bill', 'बिल'], howMuch: ['Amount', 'रकम'], day: ['Day it arrived', 'किस दिन मिला'], delivered: ['Delivered or accepted on', 'डिलीवरी या स्वीकार की तारीख'], agreed: ['Days agreed in writing', 'लिखित में तय दिन'], payDay: ['Day of the last payment', 'आखिरी भुगतान का दिन'],
   showAll: ['Show all {x}', 'सभी {x} दिखाएं'],
+  udyamAsk: ['Add your Udyam registration date to see the interest the law allows.', 'कानून के हिसाब से ब्याज देखने के लिए उद्यम पंजीकरण की तारीख भरें।'],
+  udyamGo: ['Add the date', 'तारीख भरें'], addName: ['Add the name', 'नाम भरें'],
+  needName: ['Fill in "Name on letters" before you copy or send this.', 'कॉपी करने या भेजने से पहले "पत्र पर नाम" भरें।'],
   sources: ['Read the rules yourself', 'नियम खुद पढ़ें'], act: ['The MSMED Act, sections 15 to 18', 'MSMED अधिनियम, धारा 15 से 18'], act26: ['The 2026 changes. The 45 days and the interest stay the same', '2026 के बदलाव। 45 दिन और ब्याज वही हैं'], rbi: ["RBI's Bank Rate notice of 4 December 2026", 'RBI की 4 दिसंबर 2026 की बैंक दर सूचना'],
   trouble: ['If something looks wrong', 'अगर कुछ गलत लगे'], troubleText: ['Copy this report and send it to the person who gave you this page. It holds the shape of your file and no names, bill numbers or amounts.', 'यह रिपोर्ट कॉपी करके उसे भेजें जिसने आपको यह पेज दिया है। इसमें सिर्फ फाइल की बनावट है। नाम, बिल नंबर या रकम नहीं है।'], copyReport: ['Copy the report', 'रिपोर्ट कॉपी करें'],
   report: ['{a} added, {p} paid or part paid, {c} changed.', '{a} जोड़े, {p} में भुगतान मिला, {c} बदले।'], leftOut: ['{n} left out: {x}', '{n} छोड़े गए: {x}'], row: ['line', 'पंक्ति'], credits: ['{x} advances or credits were not counted.', '{x} एडवांस या क्रेडिट नहीं गिने गए।'], notSaved: ["This browser doesn't allow saving, so save a backup before you close the page.", 'यह ब्राउज़र सेव नहीं करने दे रहा, इसलिए पेज बंद करने से पहले बैकअप लें।'], badBackup: ['This is not a Dues desk backup.', 'यह Dues desk का बैकअप नहीं है।'], restored: ['Backup opened.', 'बैकअप खुल गया।'], check: ['Check the day and the amount.', 'तारीख और रकम जांचें।'], reset: ['Everything is erased.', 'सब मिटा दिया गया।'],
@@ -508,7 +493,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const KEY = 'dues-desk-v2';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [], phones: {} };
+const EMPTY = { v: 2, lang: 'en', me: '', udyam: '', kind: 'maker', size: 'micro', bills: [], promises: [] };
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '');
 let canSave = true, shown = { buyers: [], rows: [] }, current = null, onSave = null, eraseArmed = false, showAll = false, lastFile = null;
 let state = load();
@@ -528,8 +513,6 @@ const t = (k, fill) => say(state.lang, k, fill);
 const own = () => { if (state.example) state = { ...structuredClone(EMPTY), lang: state.lang }; };
 const me = () => state.me.trim() || '[your firm]';
 const count = (n) => (n === 1 ? t('bills1') : t('billsN', { x: n }));
-const DOUBT = [[/^Medium/, 'd_medium'], [/^Traders/, 'd_trader'], [/^Add your/, 'd_udyam'], [/^Supplied/, 'd_before']];
-const doubt = (d) => t(DOUBT.find(([r]) => r.test(d))[1]);
 
 function words() {
   document.documentElement.lang = state.lang;
@@ -540,7 +523,8 @@ function words() {
 }
 function fields() { for (const k of ['me', 'udyam', 'kind', 'size']) $(`#${k}`).value = state[k]; }
 function job(b) {
-  const i = shown.buyers.indexOf(b); const paidLate = !b.late.length; const doubts = [...new Set(b.claim.map((r) => r.doubt).filter(Boolean))].map(doubt); const on = b.claim;
+  const i = shown.buyers.indexOf(b); const paidLate = !b.late.length; const on = b.claim;
+  const doubts = [...new Set(on.map((r) => r.doubt).filter(Boolean))].map((d) => t(d, { x: state.udyam && nice(state.udyam) }));
   const notes = [...doubts, ...(on.some((r) => r.guessed) ? [t('guessed')] : []), ...(on.some((r) => r.termsFrom === 'due date') ? [t('terms')] : []), ...(on.some((r) => r.assumed) ? [t('assumed')] : []), ...(on.some((r) => r.old) ? [t('old')] : [])];
   const tone = paidLate ? 'unknown' : { claim: 'fail', firm: 'unknown', polite: 'unknown', held: 'pass' }[b.step];
   return `<li class="job"><h3>${esc(b.buyer)}<span class="tag ${tone}">${paidLate ? t('s_paid') : t(`s_${b.step}`)}</span></h3>
@@ -551,6 +535,7 @@ function job(b) {
 function draw() {
   const d = today(); shown = look(state.bills, d, { udyam: state.udyam || null, kind: state.kind, size: state.size }, state.promises);
   words(); $('#date').textContent = nice(d); $('#example').hidden = !state.example;
+  $('#udyam-ask').hidden = state.example || !state.bills.length || Boolean(state.udyam);
   $('#count').innerHTML = [[rupees(shown.buyers.reduce((s, b) => s + b.left, 0)), t('late')], [rupees(shown.buyers.reduce((s, b) => s + b.interest, 0)), t('lawful')]].map(([n, l]) => `<li><strong>${n}</strong>${l}</li>`).join('');
   const chase = shown.buyers.filter((b) => b.late.length || b.interest);
   $('#jobs').innerHTML = chase.map(job).join('') || `<li class="job"><p>${t(state.bills.length ? 'fine' : 'none')}</p></li>`;
@@ -582,25 +567,33 @@ function trouble() {
   return [`Dues desk 0.3, ${now()}, language ${state.lang}`, `Saved: ${state.example ? 'example' : `${state.bills.length} bills, ${shown.buyers.length} buyers`}, ${canSave ? 'saving works' : 'saving is blocked'}`, `Screen: ${window.innerWidth} wide`, `Browser: ${navigator.userAgent}`, '',
     ...(f ? [`File: ${/\.\w{1,5}$/.exec(f.name)?.[0] ?? 'no ending'}, ${f.sheets.length} sheets${f.error ? `, stopped: ${f.error}` : ''}`, ...f.sheets.slice(0, 3).flatMap((rows, i) => [`Sheet ${i + 1}: ${rows.length} lines, ${f.read[i].items.length} bills, ${f.read[i].credits ?? 0} credits, ${f.read[i].bad.length} left out${f.read[i].error ? `, ${f.read[i].error}` : ''}`, ...rows.slice(0, 12).map((r, n) => `  ${n + 1}: ${r.map((c) => shape(String(c))).join(' | ') || 'blank'}`), ...f.read[i].bad.slice(0, 10).map((b) => `  left out, line ${b.row}: ${plainWhy(b.why)}`)])] : ['No file added since the page was opened.'])].join('\n');
 }
-function showLetter(lang) { const b = shown.buyers[current]; $('#dlg textarea').value = letter(b, today(), me(), lang); for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang)); }
-function openText(title, sheet) { $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy'); $('#dlg').showModal(); }
+function showLetter(lang) {
+  const b = shown.buyers[current], named = Boolean(state.me.trim()); $('#dlg textarea').value = letter(b, today(), me(), lang);
+  for (const x of document.querySelectorAll('[data-letter-lang]')) x.setAttribute('aria-pressed', String(x.dataset.letterLang === lang));
+  $('#dlg-copy').disabled = $('#dlg-send').disabled = !named; $('#dlg-need').hidden = named; // a letter must not go out signed "[your firm]"
+}
+function openText(title, sheet) {
+  $('#dlg-h').textContent = title; $('#dlg-lang').hidden = $('#dlg-send').hidden = sheet; $('#dlg-copy').textContent = t('copy');
+  if (sheet) { $('#dlg-copy').disabled = false; $('#dlg-need').hidden = true; }
+  $('#dlg').showModal();
+}
 const field = (label, input) => `<label>${label}${input}</label>`;
 function ask(title, html, done) { $('#ask-h').textContent = title; $('#ask-body').innerHTML = html; $('#ask-r').textContent = ''; onSave = done; $('#ask').showModal(); }
 const got = (k) => $(`#ask [data-k="${k}"]`)?.value.trim() ?? '';
 const saved = (id) => state.bills.find((b) => idOf(b) === id);
+const goTo = (input) => { input.scrollIntoView({ block: 'center' }); input.focus({ preventScroll: true }); };
 
 const DO = {
   letter(i) { current = i; showLetter(state.lang); openText(shown.buyers[i].buyer, false); },
   sheet(i) { $('#dlg textarea').value = claimSheet(shown.buyers[i], today(), me()); openText(t('sheet'), true); },
-  promise(i) { const b = shown.buyers[i]; ask(b.buyer, field(t('when'), `<input type="date" data-k="date" min="${today()}">`) + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(b.phone)}">`), () => { const d = got('date'); if (!isDay(d) || d < today()) return false; state.promises.push({ buyer: b.buyer, date: d, made: today() }); setPhone(b, got('phone')); return true; }); },
+  promise(i) { const b = shown.buyers[i]; ask(b.buyer, field(t('when'), `<input type="date" data-k="date" min="${today()}">`) + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(b.phone)}">`), () => { const d = got('date'); if (!isDay(d) || d < today()) return false; state.promises.push({ buyer: b.buyer, date: d, made: today() }); setPhone(state.bills, b.buyer, got('phone')); return true; }); },
   pay(i) { const b = shown.buyers[i]; const open = b.bills.filter((r) => r.left); ask(b.buyer, field(t('which'), `<select data-k="id">${open.map((r) => `<option value="${esc(idOf(r))}">${esc(r.number)}, ${rupees(r.left)}</option>`).join('')}</select>`) + field(t('howMuch'), '<input data-k="amount" inputmode="decimal">') + field(t('day'), `<input type="date" data-k="date" value="${today()}" max="${today()}">`), () => { const bill = saved(got('id')), a = paise(got('amount')), d = got('date'); if (!a || a > openOf(bill) || !isDay(d) || d > today()) return false; bill.payments.push({ date: d, amount: a }); bill.payments.sort((x, y) => x.date.localeCompare(y.date)); return true; }); },
   edit(i) { const r = shown.rows[i]; const bill = saved(idOf(r)), last = bill.payments.at(-1); ask(`${r.number}, ${r.buyer}`, field(t('delivered'), `<input type="date" data-k="start" value="${bill.start}" max="${today()}">`) + field(t('agreed'), `<input data-k="agreed" inputmode="numeric" value="${bill.agreed ?? ''}">`) + (last ? field(t('payDay'), `<input type="date" data-k="pay" value="${last.date}" max="${today()}">`) : '') + field(t('phone'), `<input data-k="phone" inputmode="tel" value="${esc(bill.phone)}">`), () => {
     const s = got('start'), a = got('agreed'), p = got('pay'); if (!isDay(s) || s > today() || s < FIRST || !/^\d{0,3}$/.test(a) || (last && (!isDay(p) || p > today()))) return false;
     bill.billed ??= bill.start; bill.start = s; bill.guessed = false; if ((a === '' ? null : Number(a)) !== bill.agreed) bill.agreed = a === '' ? null : Number(a); bill.termsFrom = 'typed';
-    if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(r, got('phone')); return true; }); },
+    if (last) { last.date = p; delete last.assumed; bill.payments.sort((x, y) => x.date.localeCompare(y.date)); } setPhone(state.bills, r.buyer, got('phone')); return true; }); },
   print(i) { $('#paper').innerHTML = paper(shown.buyers[i]); window.print(); },
 };
-function setPhone(b, phone) { const p = phone.replace(/[^\d+]/g, ''); for (const x of state.bills) if (shown.buyers.find((g) => g.buyer === b.buyer || g.bills.some((r) => idOf(r) === idOf({ ...b, number: r.number })))?.bills.some((r) => idOf(r) === idOf(x))) x.phone = p; }
 
 function paper(g) {
   const list = g.claim.filter((r) => !r.doubt); const n = (v) => (v / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -611,10 +604,12 @@ function paper(g) {
 }
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return; if (b.id !== 'erase') eraseArmed = false;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id !== 'erase' && eraseArmed) { eraseArmed = false; $('#erase').textContent = t('erase'); }
   for (const k of Object.keys(DO)) if (b.dataset[k] !== undefined) { DO[k](Number(b.dataset[k])); return; }
   if (b.dataset.lang) { state.lang = b.dataset.lang; draw(); } else if (b.dataset.letterLang) showLetter(b.dataset.letterLang);
   else if (b.dataset.close !== undefined) b.closest('dialog').close();
+  else if (b.dataset.focus) { b.closest('dialog')?.close(); goTo($(`#${b.dataset.focus}`)); }
   else if (b.id === 'new') { own(); fields(); draw(); } else if (b.id === 'pick') $('#file').click(); else if (b.id === 'restore') $('#backup-file').click();
   else if (b.id === 'all') { showAll = true; draw(); } else if (b.id === 'copy-report') { $('#dlg textarea').value = trouble(); openText(t('trouble'), true); }
   else if (b.id === 'add-rows') take(readBills($('#t-bills').value, now()), $('#full').checked);
