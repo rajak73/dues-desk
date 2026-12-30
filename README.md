@@ -8,7 +8,7 @@ Status: third version, 24 December 2026. No supplier has tried it yet.
 
 ## Use it
 
-Open `dist/dues-desk.html` in a browser, in English or Hindi. It needs no server and no account.
+Open [the live page](https://rajak73.github.io/dues-desk/), or `dist/dues-desk.html` from a clone, in a browser, in English or Hindi. It needs no server and no account.
 
 1. In Tally, open Bills Receivable and export it as Excel or XML. CSV, HTML or a paste works too.
 2. Pick that file in the page. Next week, pick the new export: the page spots what was paid.
@@ -46,7 +46,7 @@ The page can't send your bills anywhere: its own security rule blocks every conn
 
 ## Work on it
 
-`npm test` runs 38 checks. `npm run simulate` writes 200 made-up books in the five layouts and compares every bill to the paisa. `npm run build` makes the single page again. There are no dependencies.
+`npm test` runs the checks. `npm run simulate` writes 200 made-up books in the five layouts and compares every bill to the paisa. `npm run build` makes the single page again. There are no dependencies.
 
 ## Sources
 
